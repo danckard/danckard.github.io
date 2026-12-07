@@ -1,708 +1,1612 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fired Heater Workstation — API 560 / 530 MVP</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <style>
-    @media print {
-      .no-print { display: none !important; }
-      .print-only { display: block !important; }
-      body { background: white; color: black; font-size: 10pt; }
-    }
-    .print-only { display: none; }
-    input[type=number]::-webkit-inner-spin-button, 
-    input[type=number]::-webkit-outer-spin-button { 
-      -webkit-appearance: none; 
-      margin: 0; 
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fired Heater Workstation — API 560 / 530 MVP</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            body {
+                background: white;
+                color: black;
+                font-size: 10pt;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
 </head>
+
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col">
 
-  <!-- Navbar / Header -->
-  <header class="bg-slate-900 border-b border-slate-800 p-4 sticky top-0 z-50 no-print">
-    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
-      <div class="flex items-center space-x-3">
-        <div class="p-2 bg-orange-600/20 text-orange-500 rounded-lg border border-orange-500/30">
-          <i data-lucide="flame" class="w-6 h-6"></i>
+    <!-- Navbar / Header -->
+    <header class="bg-slate-900 border-b border-slate-800 p-4 sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-orange-600/20 text-orange-500 rounded-lg border border-orange-500/30">
+                    <i data-lucide="flame" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        FiredHeater<span class="text-orange-500">Pro</span>
+                        <span
+                            class="text-xs bg-orange-500/10 text-orange-400 border border-orange-500/20 px-2 py-0.5 rounded-full font-mono">API
+                            560 / 530</span>
+                    </h1>
+                    <p id="subHeader" class="text-xs text-slate-400"
+                        data-es="Estación de Trabajo de Ingeniería Termohidráulica (cálculo local, sin backend)"
+                        data-en="Thermo-Hydraulic Engineering Workstation (local calculations, no backend)">Estación de Trabajo de
+                        Ingeniería Termohidráulica (cálculo local, sin backend)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Selector Dual de Idioma (ES / EN) -->
+                <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center">
+                    <button id="btnLangES" onclick="setLanguage('es')"
+                        class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors bg-orange-600 text-white">
+                        ES
+                    </button>
+                    <button id="btnLangEN" onclick="setLanguage('en')"
+                        class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors text-slate-400 hover:text-white">
+                        EN
+                    </button>
+                </div>
+
+                <!-- Toggle Sistema de Unidades -->
+                <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center">
+                    <button id="btnUS" onclick="setUnits('us')"
+                        class="px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-orange-600 text-white">
+                        US (MMBtu)
+                    </button>
+                    <button id="btnMetric" onclick="setUnits('metric')"
+                        class="px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-400 hover:text-white">
+                        Metric (SI)
+                    </button>
+                </div>
+
+                <button onclick="window.print()"
+                    class="flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-medium transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i> <span id="lblPrint" data-es="Datasheet"
+                        data-en="Datasheet">Datasheet</span>
+                </button>
+                <button onclick="loadProject()"
+                    class="flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-medium transition">
+                    <i data-lucide="folder-open" class="w-4 h-4"></i> <span data-es="Cargar" data-en="Load">Cargar</span>
+                </button>
+                <button onclick="exportProject()"
+                    class="flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-medium transition">
+                    <i data-lucide="download" class="w-4 h-4"></i> <span data-es="Exportar" data-en="Export">Exportar</span>
+                </button>
+                <label class="flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-medium transition cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4"></i> <span data-es="Importar" data-en="Import">Importar</span>
+                    <input type="file" accept="application/json" class="hidden" onchange="importProject(this)">
+                </label>
+                <button onclick="saveProject()"
+                    class="flex items-center gap-2 px-3 py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded-lg text-xs font-medium transition shadow-lg shadow-orange-600/20">
+                    <i data-lucide="save" class="w-4 h-4"></i> <span id="lblSave" data-es="Guardar"
+                        data-en="Save">Guardar</span>
+                </button>
+            </div>
         </div>
-        <div>
-          <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-            FiredHeater<span class="text-orange-500">Pro</span> 
-            <span class="text-xs bg-orange-500/10 text-orange-400 border border-orange-500/20 px-2 py-0.5 rounded-full font-mono">MVP API 560 / 530</span>
-          </h1>
-          <p id="subHeader" class="text-xs text-slate-400" data-es="Estación de Trabajo de Ingeniería Termohidráulica 100% Offline" data-en="100% Offline Thermo-Hydraulic Engineering Workstation">Estación de Trabajo de Ingeniería Termohidráulica 100% Offline</p>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Panel de Entradas (Lado Izquierdo) -->
+        <div class="lg:col-span-5 space-y-6 no-print">
+
+            <!-- Navegación de Pestañas -->
+            <div class="flex border-b border-slate-800 space-x-1 overflow-x-auto">
+                <button onclick="switchTab('tabGeom')" id="btnTabGeom"
+                    class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-orange-500 text-orange-400 whitespace-nowrap"
+                    data-es="Capacidad, Tubos & Quemadores" data-en="Duty, Tubes & Burners">
+                    Capacidad, Tubos & Quemadores
+                </button>
+                <button onclick="switchTab('tabFuel')" id="btnTabFuel"
+                    class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap"
+                    data-es="Gas Fuel" data-en="Fuel Gas">
+                    Gas Fuel
+                </button>
+                <button onclick="switchTab('tabStack')" id="btnTabStack"
+                    class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap"
+                    data-es="Stack & Tiro" data-en="Stack & Draft">
+                    Stack & Tiro
+                </button>
+                <button onclick="switchTab('tabProcess')" id="btnTabProcess"
+                    class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap"
+                    data-es="Proceso & API 530" data-en="Process & API 530">
+                    Proceso & API 530
+                </button>
+            </div>
+
+            <!-- Pestaña 1: Capacidad, Geometría, Tubos y Quemadores -->
+            <div id="tabGeom" class="tab-content space-y-4">
+
+                <!-- Bloque 1: Capacidad Térmica & Quemadores -->
+                <div class="bg-slate-900 border border-orange-500/30 rounded-xl p-4 space-y-4 shadow-md">
+                    <h2 class="text-sm font-semibold text-orange-400 flex items-center gap-2">
+                        <i data-lucide="flame" class="w-4 h-4"></i> <span data-es="Capacidad Térmica y Quemadores"
+                            data-en="Thermal Capacity & Burners">Capacidad Térmica y Quemadores</span>
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-300 font-medium mb-1">
+                                <span data-es="Capacidad Absorbida" data-en="Absorbed Capacity">Capacidad
+                                    Absorbida</span> (<span
+                                    class="unit-power text-orange-400 font-bold">MMBtu/hr</span>)
+                            </label>
+                            <input type="number" id="duty" value="17.00" step="0.5" min="0.1" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-orange-500 rounded-lg p-2 text-xs font-mono text-white font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 font-medium mb-1">
+                                <span data-es="Cantidad de Quemadores" data-en="Number of Burners">Cantidad de
+                                    Quemadores</span>
+                            </label>
+                            <input type="number" id="burnerCount" value="4" step="1" min="1" max="32"
+                                oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-orange-500 rounded-lg p-2 text-xs font-mono text-white font-bold">
+                        </div>
+                    </div>
+
+                    <div
+                        class="p-2.5 bg-slate-950 border border-slate-800 rounded-lg flex justify-between items-center text-xs">
+                        <span class="text-slate-400" data-es="Liberación por Quemador (Fired):"
+                            data-en="Heat Release per Burner:">Liberación por Quemador (Fired):</span>
+                        <span id="resBurnerRelease" class="font-mono font-bold text-orange-400">5.04 MMBtu/hr</span>
+                    </div>
+                </div>
+
+                <!-- Bloque 2: Configuración del Horno y Cantidad de Tubos -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="layers" class="w-4 h-4 text-orange-400"></i> <span
+                            data-es="Configuración y Cantidad de Tubos"
+                            data-en="Heater Layout & Tube Count">Configuración y Cantidad de Tubos</span>
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-es="Tipo de Horno"
+                                data-en="Heater Type">Tipo de Horno</label>
+                            <select id="heaterType" onchange="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                                <option value="vertical" data-es="Cilíndrico Vertical" data-en="Vertical Cylindrical">
+                                    Cilíndrico Vertical</option>
+                                <option value="box" data-es="Tipo Cabina (Box)" data-en="Box Heater">Tipo Cabina (Box)
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-es="Pasos del Serpentín"
+                                data-en="Coil Passes">Pasos del Serpentín</label>
+                            <input type="number" id="passes" value="2" min="1" max="16" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                    </div>
+
+                    <!-- Desglose editable de Cantidad de Tubos -->
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/60">
+                        <div>
+                            <label class="block text-[11px] text-rose-400 font-medium mb-1" data-es="Tubos Radiantes"
+                                data-en="Radiant Tubes">Tubos Radiantes</label>
+                            <input type="number" id="tubeCountRad" value="36" min="2" step="2" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-rose-500 rounded-lg p-2 text-xs font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-sky-400 font-medium mb-1" data-es="Tubos Escudo"
+                                data-en="Shield Tubes">Tubos Escudo</label>
+                            <input type="number" id="tubeCountShield" value="12" min="0" step="2" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-lg p-2 text-xs font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-emerald-400 font-medium mb-1"
+                                data-es="Tubos Convección" data-en="Conv. Tubes">Tubos Convección</label>
+                            <input type="number" id="tubeCountConv" value="24" min="0" step="2" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-lg p-2 text-xs font-mono text-white">
+                        </div>
+                    </div>
+                    <div
+                        class="flex justify-between text-[11px] text-slate-400 bg-slate-950 px-3 py-1.5 rounded border border-slate-800">
+                        <span data-es="Total de Tubos en el Horno:" data-en="Total Heater Tubes:">Total de Tubos en el
+                            Horno:</span>
+                        <span id="resTotalTubes" class="font-mono font-bold text-slate-200">72</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/60">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1"><span data-es="Área plano frío A_cp" data-en="Cold plane area A_cp">Área plano frío A_cp</span> (<span class="unit-area">ft²</span>)</label>
+                            <input type="number" id="acpArea" value="450" step="1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1"><span data-es="Factor de intercambio α" data-en="Exchange factor α">Factor de intercambio α</span></label>
+                            <input type="number" id="alphaFactor" value="0.82" step="0.01" min="0.1" max="1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque 3: Pipe Schedule ASME B36.10M -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="database" class="w-4 h-4 text-orange-400"></i> <span
+                            data-es="Dimensión de Tubos (ASME B36.10M)"
+                            data-en="Tube Dimensions (ASME B36.10M)">Dimensión de Tubos (ASME B36.10M)</span>
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-es="Diámetro Nominal (NPS)"
+                                data-en="Nominal Size (NPS)">Diámetro Nominal (NPS)</label>
+                            <select id="npsSelect" onchange="onPipeSelectChange()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-es="Cédula (Schedule)"
+                                data-en="Schedule (Sch)">Cédula (Schedule)</label>
+                            <select id="schSelect" onchange="onPipeSelectChange()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200"></select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/60">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1"><span data-es="O.D."
+                                    data-en="O.D.">O.D.</span> (<span class="unit-len">in</span>)</label>
+                            <input type="number" id="tubeOD" step="0.01" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1"><span data-es="Espesor"
+                                    data-en="Wall">Espesor</span> (<span class="unit-len">in</span>)</label>
+                            <input type="number" id="tubeWall" step="0.01" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1"><span data-es="Long. Tubo"
+                                    data-en="Length">Long. Tubo</span> (<span class="unit-dist">ft</span>)</label>
+                            <input type="number" id="tubeLength" value="40" step="1" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña 2: Gas Fuel & Combustión -->
+            <div id="tabFuel" class="tab-content space-y-4 hidden">
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="fuel" class="w-4 h-4 text-orange-400"></i> <span
+                            data-es="Composición del Gas Combustible (% Molar)"
+                            data-en="Fuel Gas Composition (Mole %)">Composición del Gas Combustible (% Molar)</span>
+                    </h2>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div>
+                            <label class="text-slate-400">CH4 (Metano)</label>
+                            <input type="number" id="f_CH4" value="85" oninput="calculateFuel()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="text-slate-400">C2H6 (Etano)</label>
+                            <input type="number" id="f_C2H6" value="8" oninput="calculateFuel()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="text-slate-400">C3H8 (Propano)</label>
+                            <input type="number" id="f_C3H8" value="3" oninput="calculateFuel()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="text-slate-400">H2 (Hidrógeno)</label>
+                            <input type="number" id="f_H2" value="2" oninput="calculateFuel()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="text-slate-400">CO2 (Dióxido)</label>
+                            <input type="number" id="f_CO2" value="1.5" oninput="calculateFuel()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="text-slate-400">H2S (Sulfhídrico)</label>
+                            <input type="number" id="f_H2S" value="0.5" oninput="calculateFuel()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
+                        </div>
+                    </div>
+
+                    <div id="fuelWarn" class="hidden text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"></div>
+                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-1 text-xs">
+                        <div class="flex justify-between"><span class="text-slate-400"
+                                data-es="Peso Molecular Promedio:" data-en="Avg Molecular Weight:">Peso Molecular
+                                Promedio:</span> <span id="resMW" class="font-mono text-orange-400">--</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400" data-es="LHV Calculado:"
+                                data-en="Calculated LHV:">LHV Calculado:</span> <span id="resLHV"
+                                class="font-mono text-slate-200">--</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400"
+                                data-es="Punto de Rocío Ácido (H2SO4):" data-en="Acid Dew Point (H2SO4):">Punto de Rocío
+                                Ácido (H2SO4):</span> <span id="resAcidDew" class="font-mono text-red-400">--</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-es="Exceso de Aire (%)"
+                                data-en="Excess Air (%)">Exceso de Aire (%)</label>
+                            <input type="number" id="excessAir" value="15" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-es="Eficiencia Térmica (%)"
+                                data-en="Thermal Efficiency (%)">Eficiencia Térmica (%)</label>
+                            <input type="number" id="efficiency" value="84.3" step="0.1" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña 3: Stack Sizing & Tiro API 560 -->
+            <div id="tabStack" class="tab-content space-y-4 hidden">
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="wind" class="w-4 h-4 text-orange-400"></i> <span
+                            data-es="Dimensionamiento de Chimenea (Stack Sizing)"
+                            data-en="Stack Sizing & Draft">Dimensionamiento de Chimenea (Stack Sizing)</span>
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Velocidad Objetivo Gases"
+                                    data-en="Target Flue Gas Vel.">Velocidad Objetivo Gases</span> (<span
+                                    class="unit-vel">ft/s</span>)</label>
+                            <input type="number" id="targetStackVel" value="25" step="1" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Altura de Chimenea"
+                                    data-en="Stack Height">Altura de Chimenea</span> (<span
+                                    class="unit-dist">ft</span>)</label>
+                            <input type="number" id="stackHeight" value="80" step="5" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Diámetro Int. Chimenea"
+                                    data-en="Stack Inner Diameter">Diámetro Int. Chimenea</span> (<span
+                                    class="unit-len">in</span>)</label>
+                            <input type="number" id="stackDiameter" value="48" step="2" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Tiro Objetivo en Piso (referencia)"
+                                    data-en="Target Hearth Draft (reference)">Tiro Objetivo en Piso (referencia)</span> (<span
+                                    class="unit-press-d">inH2O</span>)</label>
+                            <input type="number" id="targetHearthDraft" value="-0.10" step="0.02" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/60">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Temp. ambiente" data-en="Ambient temp">Temp. ambiente</span> (<span class="unit-temp">°F</span>)</label>
+                            <input type="number" id="ambTemp" value="59" step="1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Pérdida de pared (%)" data-en="Wall heat loss (%)">Pérdida de pared (%)</span></label>
+                            <input type="number" id="wallLossPct" value="2.0" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="K damper" data-en="Damper K">K damper</span></label>
+                            <input type="number" id="kDamper" value="1.5" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="K total adicional" data-en="Additional K">K total adicional</span></label>
+                            <input type="number" id="kExtra" value="0.0" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                    </div>
+                    <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-1 text-xs">
+                        <div class="flex justify-between"><span class="text-slate-400" data-es="Tiro disponible calculado (piso):" data-en="Calculated available draft (hearth):">Tiro disponible calculado (piso):</span> <span id="resDraftCalc" class="font-mono text-sky-400">--</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400" data-es="Velocidad real calculada en chimenea:" data-en="Calculated actual stack velocity:">Velocidad real calculada en chimenea:</span> <span id="resStackVelCalc" class="font-mono text-slate-200">--</span></div>
+                    </div>
+                    <p class="text-[11px] text-slate-500" data-es="Nota: el tiro mostrado se calcula con altura, diámetro, temperatura de chimenea y pérdidas estimadas (screening). La velocidad mostrada en el datasheet es la calculada."
+                       data-en="Note: draft shown is calculated from stack height/diameter/temperature and estimated losses (screening). Velocity shown in datasheet is calculated.">Nota: el tiro mostrado se calcula con altura, diámetro, temperatura de chimenea y pérdidas estimadas (screening). La velocidad mostrada en el datasheet es la calculada.</p>
+                </div>
+            </div>
+
+            <!-- Pestaña 4: Proceso, Materiales & API 530 -->
+            <div id="tabProcess" class="tab-content space-y-4 hidden">
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="activity" class="w-4 h-4 text-orange-400"></i> <span
+                            data-es="Condiciones de Proceso (Carga)" data-en="Process Feed Conditions">Condiciones de
+                            Proceso (Carga)</span>
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Flujo de Carga"
+                                    data-en="Feed Flow Rate">Flujo de Carga</span> (<span
+                                    class="unit-mass-flow">lb/hr</span>)</label>
+                            <input type="number" id="processFlow" value="250000" step="5000" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Presión Entrada"
+                                    data-en="Inlet Pressure">Presión Entrada</span> (<span
+                                    class="unit-press">psia</span>)</label>
+                            <input type="number" id="inletPress" value="129.0" step="1" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Temp. Entrada"
+                                    data-en="Inlet Temp">Temp. Entrada</span> (<span
+                                    class="unit-temp">°F</span>)</label>
+                            <input type="number" id="tempIn" value="452" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Temp. Salida"
+                                    data-en="Outlet Temp">Temp. Salida</span> (<span
+                                    class="unit-temp">°F</span>)</label>
+                            <input type="number" id="tempOut" value="711" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/60">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Densidad fluido" data-en="Fluid density">Densidad fluido</span> (<span class="unit-dens">lb/ft³</span>)</label>
+                            <input type="number" id="fluidRho" value="43.7" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Viscosidad" data-en="Viscosity">Viscosidad</span> (cP)</label>
+                            <input type="number" id="fluidMu" value="0.8" step="0.01" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Coef. película interno (h)" data-en="Inside film coeff. (h)">Coef. película interno (h)</span> (<span class="unit-htc">Btu/hr·ft²·°F</span>)</label>
+                            <input type="number" id="hInside" value="200" step="1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Factor ensuciamiento (Rf)" data-en="Fouling factor (Rf)">Factor ensuciamiento (Rf)</span> (<span class="unit-foul">hr·ft²·°F/Btu</span>)</label>
+                            <input type="number" id="foulingR" value="0.002" step="0.0005" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+                    <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                        <i data-lucide="shield" class="w-4 h-4 text-orange-400"></i> <span
+                            data-es="Materiales & ASME B31.3 / API 530"
+                            data-en="Materials & ASME B31.3 / API 530">Materiales & ASME B31.3 / API 530</span>
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-es="Aleación del Tubo"
+                                data-en="Tube Alloy">Aleación del Tubo</label>
+                            <select id="alloySelect" onchange="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                                <option value="A106-B">Carbon Steel (ASTM A106-B)</option>
+                                <option value="P11">1.25Cr-0.5Mo (ASTM A335 P11)</option>
+                                <option value="P22" selected>2.25Cr-1Mo (ASTM A335 P22)</option>
+                                <option value="P9">9Cr-1Mo (ASTM A335 P9)</option>
+                                <option value="Incoloy800H">Incoloy 800H</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Presión de Diseño"
+                                    data-en="Design Pressure">Presión de Diseño</span> (<span
+                                    class="unit-press">psia</span>)</label>
+                            <input type="number" id="designPress" value="150" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1" data-es="Vida Diseño API 530 (hrs)"
+                                data-en="API 530 Design Life (hrs)">Vida Diseño API 530 (hrs)</label>
+                            <input type="number" id="designLifeHrs" value="100000" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Corrosión Admisible"
+                                    data-en="Corrosion Allowance">Corrosión Admisible</span> (<span
+                                    class="unit-len">in</span>)</label>
+                            <input type="number" id="corrTol" value="0.125" step="0.025" oninput="calculate()"
+                                class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Tolerancia de molino (%)" data-en="Mill tolerance (%)">Tolerancia de molino (%)</span></label>
+                            <input type="number" id="millTol" value="12.5" step="0.5" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1"><span data-es="Eficiencia junta E / Y" data-en="Joint eff. E / Y">Eficiencia junta E / Y</span></label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" id="jointE" value="1.0" step="0.05" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200" title="E">
+                                <input type="number" id="coeffY" value="0.4" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200" title="Y">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
 
-      <div class="flex items-center gap-3">
-        <!-- Selector Dual de Idioma (ES / EN) -->
-        <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center">
-          <button id="btnLangES" onclick="setLanguage('es')" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors bg-orange-600 text-white">
-            ES 🇪🇸
-          </button>
-          <button id="btnLangEN" onclick="setLanguage('en')" class="px-2.5 py-1 text-xs font-semibold rounded-md transition-colors text-slate-400 hover:text-white">
-            EN 🇬🇧
-          </button>
+        <!-- Panel de Resultados & Dashboard (Lado Derecho) -->
+        <div class="lg:col-span-7 space-y-6">
+
+            <!-- Banner Superior de Resultados (Results Summary Header) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg space-y-3">
+                <h3
+                    class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2 border-b border-slate-800 pb-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i> <span
+                        data-es="Resumen de Resultados" data-en="Results Summary">Resumen de Resultados</span>
+                </h3>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 text-center">
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <p class="text-[10px] text-slate-400 font-medium" data-es="Carga Total" data-en="Total Duty">
+                            Carga Total</p>
+                        <p id="resTotalDuty" class="text-base font-bold text-slate-100 font-mono mt-0.5">17.00</p>
+                        <p class="text-[9px] text-slate-500 font-mono"><span class="unit-power">MMBtu/hr</span></p>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <p class="text-[10px] text-slate-400 font-medium" data-es="Eficiencia" data-en="Efficiency">
+                            Eficiencia</p>
+                        <p id="resEff" class="text-base font-bold text-emerald-400 font-mono mt-0.5">84.3</p>
+                        <p class="text-[9px] text-slate-500 font-mono">%</p>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <p class="text-[10px] text-slate-400 font-medium" data-es="Flujo Gas Fuel"
+                            data-en="Fuel Gas Flow">Flujo Gas Fuel</p>
+                        <p id="resFuelFlow" class="text-base font-bold text-slate-100 font-mono mt-0.5">797.2</p>
+                        <p class="text-[9px] text-slate-500 font-mono"><span class="unit-mass-flow">lb/hr</span></p>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <p class="text-[10px] text-slate-400 font-medium" data-es="Temp. Bridgewall"
+                            data-en="Bridgewall Temp">Temp. Bridgewall</p>
+                        <p id="resBWT" class="text-base font-bold text-amber-400 font-mono mt-0.5">1487.6</p>
+                        <p class="text-[9px] text-slate-500 font-mono"><span class="unit-temp">°F</span></p>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <p class="text-[10px] text-slate-400 font-medium" data-es="Temp. Pré-Conv."
+                            data-en="Temp Before Conv">Temp. Pré-Conv.</p>
+                        <p id="resTempBeforeConv" class="text-base font-bold text-slate-200 font-mono mt-0.5">897.4</p>
+                        <p class="text-[9px] text-slate-500 font-mono"><span class="unit-temp">°F</span></p>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                        <p class="text-[10px] text-slate-400 font-medium" data-es="Temp. Chimenea" data-en="Stack Temp">
+                            Temp. Chimenea</p>
+                        <p id="resStackTemp" class="text-base font-bold text-orange-400 font-mono mt-0.5">552.8</p>
+                        <p class="text-[9px] text-slate-500 font-mono"><span class="unit-temp">°F</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Avisos -->
+            <div id="calcNotes" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-[11px] text-amber-200"></div>
+
+            <!-- Verificación Normativa -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg space-y-3">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2 border-b border-slate-800 pb-2">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                    <span data-es="Verificación normativa (base API 560 / API 530 / ASME B31.3)" data-en="Normative checks (API 560 / API 530 / ASME B31.3 basis)">Verificación normativa (base API 560 / API 530 / ASME B31.3)</span>
+                </h3>
+                <div id="normChecks" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]"></div>
+                <p class="text-[10px] text-slate-500" data-es="Nota: verificación de ingeniería basada en fórmulas/tablas de referencia embebidas. Para cumplimiento certificable se debe contrastar con la edición oficial vigente del proyecto y datos aprobados."
+                   data-en="Note: engineering verification based on embedded reference formulas/tables. For certifiable compliance, verify against the project's official code editions and approved data.">Nota: verificación de ingeniería basada en fórmulas/tablas de referencia embebidas. Para cumplimiento certificable se debe contrastar con la edición oficial vigente del proyecto y datos aprobados.</p>
+            </div>
+
+            <!-- Distribución de Carga Térmica (Duty Distribution) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg space-y-4">
+                <h3
+                    class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between border-b border-slate-800 pb-2">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="pie-chart" class="w-4 h-4 text-orange-400"></i> <span
+                            data-es="Distribución de Carga Térmica" data-en="Duty Distribution">Distribución de Carga
+                            Térmica</span>
+                    </span>
+                    <span class="text-[10px] font-mono text-slate-400"><span id="lblSumDuty">17.00</span> <span
+                            class="unit-power">MMBtu/hr</span> Total</span>
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
+                    <div class="bg-slate-950 p-3 rounded-lg border border-rose-500/20">
+                        <p class="text-[10px] text-rose-400 font-semibold uppercase tracking-wider" data-es="Radiante"
+                            data-en="Radiant">Radiante</p>
+                        <p id="resDutyRad" class="text-lg font-bold text-slate-100 font-mono mt-0.5">10.1</p>
+                        <p class="text-[9px] text-slate-500 font-mono"><span class="unit-power">MMBtu/hr</span></p>
+                    </div>
+                    <div class="bg-slate-950 p-3 rounded-lg border border-sky-500/20">
+                        <p class="text-[10px] text-sky-400 font-semibold uppercase tracking-wider"
+                            data-es="Escudo (Shield)" data-en="Shield">Escudo (Shield)</p>
+                        <p id="resDutyShield" class="text-lg font-bold text-slate-100 font-mono mt-0.5">3.1</p>
+                        <p class="text-[9px] text-slate-500 font-mono"><span class="unit-power">MMBtu/hr</span></p>
+                    </div>
+                    <div class="bg-slate-950 p-3 rounded-lg border border-emerald-500/20">
+                        <p class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider"
+                            data-es="Convección" data-en="Convection">Convección</p>
+                        <p id="resDutyConv" class="text-lg font-bold text-slate-100 font-mono mt-0.5">3.8</p>
+                        <p class="text-[9px] text-slate-500 font-mono"><span class="unit-power">MMBtu/hr</span></p>
+                    </div>
+
+                    <!-- Stacked Percentage Bar Visualizer -->
+                    <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-2">
+                        <div class="h-4 w-full bg-slate-800 rounded-md overflow-hidden flex">
+                            <div id="barRadiant" style="width: 59.5%"
+                                class="bg-rose-500 h-full transition-all duration-500"></div>
+                            <div id="barShield" style="width: 18.0%"
+                                class="bg-sky-500 h-full transition-all duration-500"></div>
+                            <div id="barConvection" style="width: 22.5%"
+                                class="bg-emerald-500 h-full transition-all duration-500"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400 font-semibold px-0.5">
+                            <span class="text-rose-400" id="pctRad">59.5%</span>
+                            <span class="text-sky-400" id="pctShield">18.0%</span>
+                            <span class="text-emerald-400" id="pctConv">22.5%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Rendimiento por Sección de Serpentín (Crude Feed Coil Table) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg space-y-3">
+                <div class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-2">
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                            <i data-lucide="table" class="w-4 h-4 text-orange-400"></i> <span
+                                data-es="Rendimiento del Serpentín (Crude Feed)"
+                                data-en="Crude Feed Coil Performance">Rendimiento del Serpentín (Crude Feed)</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5"><span data-es="Carga Absorbida Total:"
+                                data-en="Total Duty:">Carga Absorbida Total:</span> <strong
+                                class="text-slate-200 font-mono"><span id="tblTotalDuty">17.00</span> <span
+                                    class="unit-power">MMBtu/hr</span></strong> | <span data-es="Caída de Presión:"
+                                data-en="Pressure Drop:">Caída de Presión:</span> <strong
+                                class="text-slate-200 font-mono"><span id="tblDeltaP">31.45</span> <span
+                                    class="unit-press-drop">psi</span></strong></p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr
+                                class="border-b border-slate-800 text-slate-400 font-medium uppercase text-[10px] bg-slate-950/50">
+                                <th class="py-2.5 px-3" data-es="Serpentín (Tubos)" data-en="Coil (Tubes)">Serpentín
+                                    (Tubos)</th>
+                                <th class="py-2.5 px-3" data-es="Carga Térmica" data-en="Duty">Carga Térmica</th>
+                                <th class="py-2.5 px-3" data-es="Entrada / Salida (T & P)"
+                                    data-en="Inlet / Outlet (T & P)">Entrada / Salida (T & P)</th>
+                                <th class="py-2.5 px-3" data-es="Flujo de Calor (Flux)" data-en="Heat Flux">Flujo de
+                                    Calor (Flux)</th>
+                                <th class="py-2.5 px-3" data-es="Temp. Pared (TMT)" data-en="Wall Temp (TMT)">Temp.
+                                    Pared (TMT)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="coilTableBody" class="divide-y divide-slate-800/60 font-mono text-[11px]">
+                            <!-- Filas generadas dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Visualizador Esquemático SVG & Diagrama HGL de Tiro -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="eye" class="w-4 h-4 text-orange-400"></i> <span
+                            data-es="Esquemático Dinámico (Quemadores y Tubos) & Perfil Tiro"
+                            data-en="Dynamic Schematic (Burners & Tubes) & Draft Profile">Esquemático Dinámico
+                            (Quemadores y Tubos) & Perfil Tiro</span>
+                    </h3>
+                    <span id="badgeHeaterType"
+                        class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Cilíndrico
+                        Vertical</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                    <div
+                        class="bg-slate-950 rounded-lg p-3 border border-slate-800 flex justify-center items-center min-h-[220px]">
+                        <svg id="heaterSvg" viewBox="0 0 220 260" class="w-full h-56 max-w-[220px]"></svg>
+                    </div>
+
+                    <div class="space-y-2">
+                        <p class="text-[11px] text-slate-400 text-center font-medium"
+                            data-es="Línea de Gradiente Hidráulico de Tiro (HGL - API 560)"
+                            data-en="Hydraulic Grade Line Draft Profile (HGL - API 560)">Línea de Gradiente Hidráulico
+                            de Tiro (HGL - API 560)</p>
+                        <div class="h-48">
+                            <canvas id="chartDraftHGL"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfica Perfil Térmico y Límite API 530 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+                <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="trending-up" class="w-4 h-4 text-orange-400"></i> <span
+                        data-es="Perfil Longitudinal de Temperatura del Tubo (TMT) vs Límite (screening)"
+                        data-en="Longitudinal Tube Wall Temp (TMT) vs Limit (screening)">Perfil Longitudinal de Temperatura
+                        del Tubo (TMT) vs Límite (screening)</span>
+                </h3>
+                <div class="h-52">
+                    <canvas id="chartTMTProfile"></canvas>
+                </div>
+            </div>
+
         </div>
+    </main>
 
-        <!-- Toggle Sistema de Unidades -->
-        <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center">
-          <button id="btnMetric" onclick="setUnits('metric')" class="px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-slate-700 text-white">
-            Metric (SI)
-          </button>
-          <button id="btnUS" onclick="setUnits('us')" class="px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-400 hover:text-white">
-            US Customary
-          </button>
+    <!-- Printable API 560 Datasheet Section -->
+    <section class="print-only p-8 bg-white text-black max-w-4xl mx-auto">
+        <div class="border-2 border-black p-4 space-y-4">
+            <div class="flex justify-between items-center border-b-2 border-black pb-2">
+                <div>
+                    <h1 class="text-xl font-bold">API 560 FIRED HEATER DATA SHEET</h1>
+                    <p class="text-xs">FIRED HEATER WORKSTATION — ENGINEERING SUMMARY REPORT</p>
+                </div>
+                <div class="text-right text-xs">
+                    <p><strong><span data-es="Fecha:" data-en="Date:">Fecha:</span></strong> <span id="dsDate">--</span>
+                    </p>
+                    <p><strong><span data-es="Estándar:" data-en="Standard:">Estándar:</span></strong> API 560 / API 530
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 text-xs">
+                <div class="border p-2 space-y-1">
+                    <h3 class="font-bold border-b pb-1" data-es="PARÁMETROS DE DISEÑO TÉRMICO"
+                        data-en="THERMAL DESIGN PARAMETERS">PARÁMETROS DE DISEÑO TÉRMICO</h3>
+                    <p><span data-es="Carga Térmica Absorbida:" data-en="Absorbed Duty:">Carga Térmica Absorbida:</span>
+                        <span id="dsDuty">--</span></p>
+                    <p><span data-es="Eficiencia Térmica:" data-en="Thermal Efficiency:">Eficiencia Térmica:</span>
+                        <span id="dsEff">--</span> %</p>
+                    <p><span data-es="Cantidad de Quemadores:" data-en="Number of Burners:">Cantidad de
+                            Quemadores:</span> <span id="dsBurners">--</span></p>
+                    <p><span data-es="Cantidad Total de Tubos:" data-en="Total Tube Count:">Cantidad Total de
+                            Tubos:</span> <span id="dsTubes">--</span></p>
+                    <p><span data-es="TMT Máxima Calculada:" data-en="Calculated Max TMT:">TMT Máxima Calculada:</span>
+                        <span id="dsMaxTMT">--</span></p>
+                </div>
+                <div class="border p-2 space-y-1">
+                    <h3 class="font-bold border-b pb-1" data-es="PERFIL DE TIRO Y CHIMENEA (STACK)"
+                        data-en="STACK & DRAFT PROFILE">PERFIL DE TIRO Y CHIMENEA (STACK)</h3>
+                    <p><span data-es="Diámetro Interno Chimenea:" data-en="Stack Inner Diameter:">Diámetro Interno
+                            Chimenea:</span> <span id="dsStackDia">--</span></p>
+                    <p><span data-es="Altura de Chimenea:" data-en="Stack Height:">Altura de Chimenea:</span> <span
+                            id="dsStackH">--</span></p>
+                    <p><span data-es="Tiro Disponible en Piso:" data-en="Available Hearth Draft:">Tiro Disponible en
+                            Piso:</span> <span id="dsDraftHearth">--</span></p>
+                    <p><span data-es="Velocidad Gases en Chimenea:" data-en="Flue Gas Velocity:">Velocidad Gases en
+                            Chimenea:</span> <span id="dsStackVel">--</span></p>
+                </div>
+            </div>
+
+            <div class="border p-2 text-xs space-y-1">
+                <h3 class="font-bold border-b pb-1" data-es="EVALUACIÓN MECÁNICA (SCREENING B31.3 / API 530)"
+                    data-en="MECHANICAL EVALUATION (B31.3 / API 530 SCREENING)">EVALUACIÓN MECÁNICA (SCREENING B31.3 / API 530)</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <p><span data-es="Aleación Seleccionada:" data-en="Selected Alloy:">Aleación Seleccionada:</span>
+                        <span id="dsAlloy">--</span></p>
+                    <p><span data-es="Schedule / NPS:" data-en="Pipe Schedule / NPS:">Schedule / NPS:</span> <span
+                            id="dsPipeSpec">--</span></p>
+                    <p><span data-es="Espesor Mín. Req. (B31.3, screening):" data-en="Min Req Thickness (B31.3, screening):">Espesor
+                            Mín. Req. (B31.3, screening):</span> <span id="dsTmin">--</span></p>
+                    <p><span data-es="MAWP estimada (B31.3, screening):" data-en="Estimated MAWP (B31.3, screening):">MAWP estimada (B31.3, screening):</span> <span
+                            id="dsMAWP">--</span></p>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <button onclick="window.print()" class="flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-medium transition">
-          <i data-lucide="printer" class="w-4 h-4"></i> <span id="lblPrint" data-es="Imprimir" data-en="Print Datasheet">Imprimir</span>
-        </button>
-        <button onclick="saveProject()" class="flex items-center gap-2 px-3 py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded-lg text-xs font-medium transition shadow-lg shadow-orange-600/20">
-          <i data-lucide="save" class="w-4 h-4"></i> <span id="lblSave" data-es="Guardar" data-en="Save Case">Guardar</span>
-        </button>
-      </div>
-    </div>
-  </header>
+    <!-- JavaScript Engine -->
+    <script>
+        const PIPE_DATABASE = {
+            "2": { od_mm: 60.3, od_in: 2.375, sch: { "40": { mm: 3.91, in: 0.154 }, "80": { mm: 5.54, in: 0.218 }, "160": { mm: 8.74, in: 0.344 } } },
+            "3": { od_mm: 88.9, od_in: 3.500, sch: { "40": { mm: 5.49, in: 0.216 }, "80": { mm: 7.62, in: 0.300 }, "160": { mm: 11.13, in: 0.438 } } },
+            "4": { od_mm: 114.3, od_in: 4.500, sch: { "40": { mm: 6.02, in: 0.237 }, "80": { mm: 8.56, in: 0.337 }, "120": { mm: 11.13, in: 0.438 }, "160": { mm: 13.49, in: 0.531 } } },
+            "6": { od_mm: 168.3, od_in: 6.625, sch: { "40": { mm: 7.11, in: 0.280 }, "80": { mm: 10.97, in: 0.432 }, "120": { mm: 14.27, in: 0.562 }, "160": { mm: 18.26, in: 0.719 } } },
+            "8": { od_mm: 219.1, od_in: 8.625, sch: { "20": { mm: 6.35, in: 0.250 }, "40": { mm: 8.18, in: 0.322 }, "80": { mm: 12.70, in: 0.500 }, "120": { mm: 18.23, in: 0.718 }, "160": { mm: 23.01, in: 0.906 } } },
+            "10": { od_mm: 273.1, od_in: 10.750, sch: { "20": { mm: 6.35, in: 0.250 }, "40": { mm: 9.27, in: 0.365 }, "60": { mm: 12.70, in: 0.500 }, "80": { mm: 15.09, in: 0.594 }, "140": { mm: 25.40, in: 1.000 } } }
+        };
 
-  <!-- Main Content Layout -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        // Allowable stress (ksi) rough screening values by alloy vs metal temp (F). Conservative estimates for screening only.
+        const ALLOWABLE_STRESS_KSI = {
+            "A106-B":      [{t: 600, s: 15.0}, {t: 800, s: 10.8}, {t: 900, s: 6.5}, {t: 1000, s: 4.0}, {t: 1100, s: 2.5}],
+            "P11":         [{t: 600, s: 15.7}, {t: 800, s: 13.6}, {t: 900, s: 12.0}, {t: 1000, s: 7.8}, {t: 1100, s: 4.2}],
+            "P22":         [{t: 600, s: 16.0}, {t: 800, s: 13.5}, {t: 900, s: 12.0}, {t: 1000, s: 8.0}, {t: 1100, s: 4.8}],
+            "P9":          [{t: 600, s: 16.6}, {t: 800, s: 15.1}, {t: 900, s: 13.1}, {t: 1000, s: 10.0}, {t: 1100, s: 6.3}],
+            "Incoloy800H": [{t: 800, s: 14.2}, {t: 1000, s: 13.3}, {t: 1100, s: 10.7}, {t: 1200, s: 7.4}, {t: 1400, s: 3.0}]
+        };
+        const TMT_LIMIT_F = {
+            "A106-B": 1000,
+            "P11": 1050,
+            "P22": 1100,
+            "P9": 1200,
+            "Incoloy800H": 1500
+        };
 
-    <!-- Panel de Entradas (Lado Izquierdo) -->
-    <div class="lg:col-span-5 space-y-6 no-print">
-      
-      <!-- Navegación de Pestañas -->
-      <div class="flex border-b border-slate-800 space-x-1">
-        <button onclick="switchTab('tabGeom')" id="btnTabGeom" class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-orange-500 text-orange-400" data-es="Geometría & Tubos" data-en="Geometry & Tubes">
-          Geometría & Tubos
-        </button>
-        <button onclick="switchTab('tabFuel')" id="btnTabFuel" class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200" data-es="Gas Fuel & Dew Point" data-en="Fuel Gas & Dew Point">
-          Gas Fuel & Dew Point
-        </button>
-        <button onclick="switchTab('tabStack')" id="btnTabStack" class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200" data-es="Stack & Tiro" data-en="Stack & Draft">
-          Stack & Tiro
-        </button>
-        <button onclick="switchTab('tabProcess')" id="btnTabProcess" class="tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200" data-es="Proceso & API 530" data-en="Process & API 530">
-          Proceso & API 530
-        </button>
-      </div>
+        let currentUnitSystem = 'us';
+        let currentLanguage = 'es';
+        let chartDraft = null;
+        let chartTMT = null;
+        let currentLHV_Btulb = 21320; // Default LHV in Btu/lb
+        let lastCalc = {};
 
-      <!-- Pestaña 1: Geometría y Pipe Schedule -->
-      <div id="tabGeom" class="tab-content space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <i data-lucide="layers" class="w-4 h-4 text-orange-400"></i> <span data-es="Geometría del Horno" data-en="Heater Geometry">Geometría del Horno</span>
-          </h2>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1" data-es="Tipo de Horno" data-en="Heater Type">Tipo de Horno</label>
-              <select id="heaterType" onchange="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-                <option value="vertical" data-es="Cilíndrico Vertical" data-en="Vertical Cylindrical">Cilíndrico Vertical</option>
-                <option value="box" data-es="Tipo Cabina (Box)" data-en="Box Heater">Tipo Cabina (Box)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1" data-es="Pasos del Serpentín" data-en="Coil Passes">Pasos del Serpentín</label>
-              <input type="number" id="passes" value="2" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-          </div>
-        </div>
+        window.addEventListener('DOMContentLoaded', () => {
+            try { if (window.lucide) lucide.createIcons(); } catch (e) { console.warn('Lucide no disponible:', e); }
+            initPipeSelectors();
+            initCharts();
+            loadProject(true);
+            calculateFuel(); // calculateFuel() llama a calculate()
+        });
 
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <i data-lucide="database" class="w-4 h-4 text-orange-400"></i> <span data-es="Selección de Pipe Schedule (ASME B36.10M)" data-en="Pipe Schedule Selection (ASME B36.10M)">Selección de Pipe Schedule (ASME B36.10M)</span>
-          </h2>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1" data-es="Diámetro Nominal (NPS)" data-en="Nominal Size (NPS)">Diámetro Nominal (NPS)</label>
-              <select id="npsSelect" onchange="onPipeSelectChange()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200"></select>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1" data-es="Cédula (Schedule)" data-en="Schedule (Sch)">Cédula (Schedule)</label>
-              <select id="schSelect" onchange="onPipeSelectChange()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200"></select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/60">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="O.D. Tubo" data-en="Tube O.D.">O.D. Tubo</span> (<span class="unit-len">in</span>)</label>
-              <input type="number" id="tubeOD" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Espesor Nominal" data-en="Nominal Wall">Espesor Nominal</span> (<span class="unit-len">in</span>)</label>
-              <input type="number" id="tubeWall" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Longitud por Tubo" data-en="Tube Length">Longitud por Tubo</span> (<span class="unit-dist">ft</span>)</label>
-              <input type="number" id="tubeLength" value="40" step="0.5" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1" data-es="Número de Tubos Radiantes" data-en="Radiant Tube Count">Número de Tubos Radiantes</label>
-              <input type="number" id="tubeCount" value="36" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pestaña 2: Gas Fuel & Combustión -->
-      <div id="tabFuel" class="tab-content space-y-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <i data-lucide="fuel" class="w-4 h-4 text-orange-400"></i> <span data-es="Composición del Gas Combustible (% Molar)" data-en="Fuel Gas Composition (Mole %)">Composición del Gas Combustible (% Molar)</span>
-          </h2>
-          <div class="grid grid-cols-3 gap-2 text-xs">
-            <div>
-              <label class="text-slate-400">CH4 (Metano)</label>
-              <input type="number" id="f_CH4" value="85" oninput="calculateFuel()" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
-            </div>
-            <div>
-              <label class="text-slate-400">C2H6 (Etano)</label>
-              <input type="number" id="f_C2H6" value="8" oninput="calculateFuel()" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
-            </div>
-            <div>
-              <label class="text-slate-400">C3H8 (Propano)</label>
-              <input type="number" id="f_C3H8" value="3" oninput="calculateFuel()" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
-            </div>
-            <div>
-              <label class="text-slate-400">H2 (Hidrógeno)</label>
-              <input type="number" id="f_H2" value="2" oninput="calculateFuel()" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
-            </div>
-            <div>
-              <label class="text-slate-400">CO2 (Dióxido)</label>
-              <input type="number" id="f_CO2" value="1.5" oninput="calculateFuel()" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
-            </div>
-            <div>
-              <label class="text-slate-400">H2S (Sulfhídrico)</label>
-              <input type="number" id="f_H2S" value="0.5" oninput="calculateFuel()" class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
-            </div>
-          </div>
-
-          <div class="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-1 text-xs">
-            <div class="flex justify-between"><span class="text-slate-400" data-es="Peso Molecular Promedio:" data-en="Avg Molecular Weight:">Peso Molecular Promedio:</span> <span id="resMW" class="font-mono text-orange-400">--</span></div>
-            <div class="flex justify-between"><span class="text-slate-400" data-es="LHV Calculado:" data-en="Calculated LHV:">LHV Calculado:</span> <span id="resLHV" class="font-mono text-slate-200">--</span></div>
-            <div class="flex justify-between"><span class="text-slate-400" data-es="Punto de Rocío Ácido (H2SO4):" data-en="Acid Dew Point (H2SO4):">Punto de Rocío Ácido (H2SO4):</span> <span id="resAcidDew" class="font-mono text-red-400">--</span></div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1" data-es="Exceso de Aire (%)" data-en="Excess Air (%)">Exceso de Aire (%)</label>
-              <input type="number" id="excessAir" value="15" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1" data-es="Eficiencia Térmica (%)" data-en="Thermal Efficiency (%)">Eficiencia Térmica (%)</label>
-              <input type="number" id="efficiency" value="84.3" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pestaña 3: Stack Sizing & Tiro API 560 -->
-      <div id="tabStack" class="tab-content space-y-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <i data-lucide="wind" class="w-4 h-4 text-orange-400"></i> <span data-es="Dimensionamiento de Chimenea (Stack Sizing)" data-en="Stack Sizing & Draft">Dimensionamiento de Chimenea (Stack Sizing)</span>
-          </h2>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Velocidad Objetivo Gases" data-en="Target Flue Gas Vel.">Velocidad Objetivo Gases</span> (<span class="unit-vel">ft/s</span>)</label>
-              <input type="number" id="targetStackVel" value="25" step="1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Altura de Chimenea" data-en="Stack Height">Altura de Chimenea</span> (<span class="unit-dist">ft</span>)</label>
-              <input type="number" id="stackHeight" value="80" step="5" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Diámetro Int. Chimenea" data-en="Stack Inner Diameter">Diámetro Int. Chimenea</span> (<span class="unit-len">in</span>)</label>
-              <input type="number" id="stackDiameter" value="48" step="2" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Tiro Requerido en Piso" data-en="Target Hearth Draft">Tiro Requerido en Piso</span> (<span class="unit-press-d">inH2O</span>)</label>
-              <input type="number" id="targetHearthDraft" value="-0.10" step="0.02" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pestaña 4: Proceso, Materiales & API 530 -->
-      <div id="tabProcess" class="tab-content space-y-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <i data-lucide="activity" class="w-4 h-4 text-orange-400"></i> <span data-es="Parámetros de Proceso" data-en="Process Parameters">Parámetros de Proceso</span>
-          </h2>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Carga Térmica Absorbida" data-en="Total Absorbed Duty">Carga Térmica Absorbida</span> (<span class="unit-power">MMBtu/hr</span>)</label>
-              <input type="number" id="duty" value="17.00" step="0.5" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Flujo de Carga (Crudo)" data-en="Feed Flow Rate">Flujo de Carga (Crudo)</span> (<span class="unit-flow">lb/hr</span>)</label>
-              <input type="number" id="processFlow" value="250000" step="5000" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Temp. Entrada" data-en="Inlet Temp">Temp. Entrada</span> (<span class="unit-temp">°F</span>)</label>
-              <input type="number" id="tempIn" value="452" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Temp. Salida" data-en="Outlet Temp">Temp. Salida</span> (<span class="unit-temp">°F</span>)</label>
-              <input type="number" id="tempOut" value="711" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-          <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
-            <i data-lucide="shield" class="w-4 h-4 text-orange-400"></i> <span data-es="Materiales & ASME B31.3 / API 530" data-en="Materials & ASME B31.3 / API 530">Materiales & ASME B31.3 / API 530</span>
-          </h2>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1" data-es="Aleación del Tubo" data-en="Tube Alloy">Aleación del Tubo</label>
-              <select id="alloySelect" onchange="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-                <option value="A106-B">Carbon Steel (ASTM A106-B)</option>
-                <option value="P11">1.25Cr-0.5Mo (ASTM A335 P11)</option>
-                <option value="P22" selected>2.25Cr-1Mo (ASTM A335 P22)</option>
-                <option value="P9">9Cr-1Mo (ASTM A335 P9)</option>
-                <option value="Incoloy800H">Incoloy 800H</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Presión de Diseño" data-en="Design Pressure">Presión de Diseño</span> (<span class="unit-press">psia</span>)</label>
-              <input type="number" id="designPress" value="150" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1" data-es="Vida Diseño API 530 (hrs)" data-en="API 530 Design Life (hrs)">Vida Diseño API 530 (hrs)</label>
-              <input type="number" id="designLifeHrs" value="100000" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1"><span data-es="Corrosión Admisible" data-en="Corrosion Allowance">Corrosión Admisible</span> (<span class="unit-len">in</span>)</label>
-              <input type="number" id="corrTol" value="0.125" step="0.025" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Panel de Resultados & Dashboard (Lado Derecho) -->
-    <div class="lg:col-span-7 space-y-6">
-
-      <!-- Banner Superior de Resultados (Results Summary Header) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg space-y-3">
-        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2 border-b border-slate-800 pb-2">
-          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i> <span data-es="Resumen de Resultados" data-en="Results Summary">Resumen de Resultados</span>
-        </h3>
-        
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 text-center">
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <p class="text-[10px] text-slate-400 font-medium" data-es="Carga Total" data-en="Total Duty">Carga Total</p>
-            <p id="resTotalDuty" class="text-base font-bold text-slate-100 font-mono mt-0.5">17.00</p>
-            <p class="text-[9px] text-slate-500 font-mono"><span class="unit-power">MMBtu/hr</span></p>
-          </div>
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <p class="text-[10px] text-slate-400 font-medium" data-es="Eficiencia" data-en="Efficiency">Eficiencia</p>
-            <p id="resEff" class="text-base font-bold text-emerald-400 font-mono mt-0.5">84.3</p>
-            <p class="text-[9px] text-slate-500 font-mono">%</p>
-          </div>
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <p class="text-[10px] text-slate-400 font-medium" data-es="Flujo Gas Fuel" data-en="Fuel Gas Flow">Flujo Gas Fuel</p>
-            <p id="resFuelFlow" class="text-base font-bold text-slate-100 font-mono mt-0.5">797.2</p>
-            <p class="text-[9px] text-slate-500 font-mono"><span class="unit-mass-flow">lb/hr</span></p>
-          </div>
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <p class="text-[10px] text-slate-400 font-medium" data-es="Temp. Bridgewall" data-en="Bridgewall Temp">Temp. Bridgewall</p>
-            <p id="resBWT" class="text-base font-bold text-amber-400 font-mono mt-0.5">1487.6</p>
-            <p class="text-[9px] text-slate-500 font-mono"><span class="unit-temp">°F</span></p>
-          </div>
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <p class="text-[10px] text-slate-400 font-medium" data-es="Temp. Pré-Conv." data-en="Temp Before Conv">Temp. Pré-Conv.</p>
-            <p id="resTempBeforeConv" class="text-base font-bold text-slate-200 font-mono mt-0.5">897.4</p>
-            <p class="text-[9px] text-slate-500 font-mono"><span class="unit-temp">°F</span></p>
-          </div>
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
-            <p class="text-[10px] text-slate-400 font-medium" data-es="Temp. Chimenea" data-en="Stack Temp">Temp. Chimenea</p>
-            <p id="resStackTemp" class="text-base font-bold text-orange-400 font-mono mt-0.5">552.8</p>
-            <p class="text-[9px] text-slate-500 font-mono"><span class="unit-temp">°F</span></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Distribución de Carga Térmica (Duty Distribution) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg space-y-4">
-        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between border-b border-slate-800 pb-2">
-          <span class="flex items-center gap-2">
-            <i data-lucide="pie-chart" class="w-4 h-4 text-orange-400"></i> <span data-es="Distribución de Carga Térmica" data-en="Duty Distribution">Distribución de Carga Térmica</span>
-          </span>
-          <span class="text-[10px] font-mono text-slate-400"><span id="lblSumDuty">17.00</span> <span class="unit-power">MMBtu/hr</span> Total</span>
-        </h3>
-
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
-          <div class="bg-slate-950 p-3 rounded-lg border border-rose-500/20">
-            <p class="text-[10px] text-rose-400 font-semibold uppercase tracking-wider" data-es="Radiante" data-en="Radiant">Radiante</p>
-            <p id="resDutyRad" class="text-lg font-bold text-slate-100 font-mono mt-0.5">10.1</p>
-            <p class="text-[9px] text-slate-500 font-mono"><span class="unit-power">MMBtu/hr</span></p>
-          </div>
-          <div class="bg-slate-950 p-3 rounded-lg border border-sky-500/20">
-            <p class="text-[10px] text-sky-400 font-semibold uppercase tracking-wider" data-es="Escudo (Shield)" data-en="Shield">Escudo (Shield)</p>
-            <p id="resDutyShield" class="text-lg font-bold text-slate-100 font-mono mt-0.5">3.1</p>
-            <p class="text-[9px] text-slate-500 font-mono"><span class="unit-power">MMBtu/hr</span></p>
-          </div>
-          <div class="bg-slate-950 p-3 rounded-lg border border-emerald-500/20">
-            <p class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider" data-es="Convección" data-en="Convection">Convección</p>
-            <p id="resDutyConv" class="text-lg font-bold text-slate-100 font-mono mt-0.5">3.8</p>
-            <p class="text-[9px] text-slate-500 font-mono"><span class="unit-power">MMBtu/hr</span></p>
-          </div>
-
-          <!-- Stacked Percentage Bar Visualizer -->
-          <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-2">
-            <div class="h-4 w-full bg-slate-800 rounded-md overflow-hidden flex">
-              <div id="barRadiant" style="width: 59.5%" class="bg-rose-500 h-full transition-all duration-500" title="Radiant: 59.5%"></div>
-              <div id="barShield" style="width: 18.0%" class="bg-sky-500 h-full transition-all duration-500" title="Shield: 18.0%"></div>
-              <div id="barConvection" style="width: 22.5%" class="bg-emerald-500 h-full transition-all duration-500" title="Convection: 22.5%"></div>
-            </div>
-            <div class="flex justify-between text-[10px] font-mono text-slate-400 font-semibold px-0.5">
-              <span class="text-rose-400" id="pctRad">59.5%</span>
-              <span class="text-sky-400" id="pctShield">18.0%</span>
-              <span class="text-emerald-400" id="pctConv">22.5%</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tabla de Rendimiento por Sección de Serpentín (Crude Feed Coil Table) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-lg space-y-3">
-        <div class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-2">
-          <div>
-            <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-              <i data-lucide="table" class="w-4 h-4 text-orange-400"></i> <span data-es="Rendimiento del Serpentín (Crude Feed)" data-en="Crude Feed Coil Performance">Rendimiento del Serpentín (Crude Feed)</span>
-            </h3>
-            <p class="text-[11px] text-slate-400 mt-0.5"><span data-es="Carga Absorbida Total:" data-en="Total Duty:">Carga Absorbida Total:</span> <strong class="text-slate-200 font-mono"><span id="tblTotalDuty">17.00</span> <span class="unit-power">MMBtu/hr</span></strong> | <span data-es="Caída de Presión:" data-en="Pressure Drop:">Caída de Presión:</span> <strong class="text-slate-200 font-mono"><span id="tblDeltaP">31.45</span> <span class="unit-press-drop">psi</span></strong></p>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 font-medium uppercase text-[10px] bg-slate-950/50">
-                <th class="py-2.5 px-3" data-es="Serpentín" data-en="Coil">Serpentín</th>
-                <th class="py-2.5 px-3" data-es="Carga Térmica" data-en="Duty">Carga Térmica</th>
-                <th class="py-2.5 px-3" data-es="Entrada / Salida (T & P)" data-en="Inlet / Outlet (T & P)">Entrada / Salida (T & P)</th>
-                <th class="py-2.5 px-3" data-es="Flujo de Calor (Flux)" data-en="Heat Flux">Flujo de Calor (Flux)</th>
-                <th class="py-2.5 px-3" data-es="Temp. Pared (TMT)" data-en="Wall Temp (TMT)">Temp. Pared (TMT)</th>
-              </tr>
-            </thead>
-            <tbody id="coilTableBody" class="divide-y divide-slate-800/60 font-mono text-[11px]">
-              <!-- Filas generadas por JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Visualizador Esquemático SVG & Diagrama HGL de Tiro -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-          <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-            <i data-lucide="eye" class="w-4 h-4 text-orange-400"></i> <span data-es="Diagrama Esquemático & Perfil Hidráulico de Tiro" data-en="Schematic & Draft Hydraulic Profile">Diagrama Esquemático & Perfil Hidráulico de Tiro</span>
-          </h3>
-          <span id="badgeHeaterType" class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Cilíndrico Vertical</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-          <div class="bg-slate-950 rounded-lg p-3 border border-slate-800 flex justify-center items-center min-h-[220px]">
-            <svg id="heaterSvg" viewBox="0 0 200 260" class="w-full h-56 max-w-[200px]"></svg>
-          </div>
-
-          <div class="space-y-2">
-            <p class="text-[11px] text-slate-400 text-center font-medium" data-es="Línea de Gradiente Hidráulico de Tiro (HGL - API 560)" data-en="Hydraulic Grade Line Draft Profile (HGL - API 560)">Línea de Gradiente Hidráulico de Tiro (HGL - API 560)</p>
-            <div class="h-48">
-              <canvas id="chartDraftHGL"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Gráfica Perfil Térmico y Límite API 530 -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
-        <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-          <i data-lucide="trending-up" class="w-4 h-4 text-orange-400"></i> <span data-es="Perfil Longitudinal de Temperatura del Tubo (TMT) vs Límite API 530" data-en="Longitudinal Tube Wall Temp (TMT) vs API 530 Limit">Perfil Longitudinal de Temperatura del Tubo (TMT) vs Límite API 530</span>
-        </h3>
-        <div class="h-52">
-          <canvas id="chartTMTProfile"></canvas>
-        </div>
-      </div>
-
-    </div>
-  </main>
-
-  <!-- Printable API 560 Datasheet Section -->
-  <section class="print-only p-8 bg-white text-black max-w-4xl mx-auto">
-    <div class="border-2 border-black p-4 space-y-4">
-      <div class="flex justify-between items-center border-b-2 border-black pb-2">
-        <div>
-          <h1 class="text-xl font-bold">API 560 FIRED HEATER DATA SHEET</h1>
-          <p class="text-xs">FIRED HEATER WORKSTATION — ENGINEERING SUMMARY REPORT</p>
-        </div>
-        <div class="text-right text-xs">
-          <p><strong><span data-es="Fecha:" data-en="Date:">Fecha:</span></strong> <span id="dsDate">--</span></p>
-          <p><strong><span data-es="Estándar:" data-en="Standard:">Estándar:</span></strong> API 560 / API 530</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4 text-xs">
-        <div class="border p-2 space-y-1">
-          <h3 class="font-bold border-b pb-1" data-es="PARÁMETROS DE DISEÑO TÉRMICO" data-en="THERMAL DESIGN PARAMETERS">PARÁMETROS DE DISEÑO TÉRMICO</h3>
-          <p><span data-es="Carga Térmica Absorbida:" data-en="Absorbed Duty:">Carga Térmica Absorbida:</span> <span id="dsDuty">--</span></p>
-          <p><span data-es="Eficiencia Térmica:" data-en="Thermal Efficiency:">Eficiencia Térmica:</span> <span id="dsEff">--</span> %</p>
-          <p><span data-es="Flujo de Calor Promedio:" data-en="Average Heat Flux:">Flujo de Calor Promedio:</span> <span id="dsAvgFlux">--</span></p>
-          <p><span data-es="TMT Máxima Calculada:" data-en="Calculated Max TMT:">TMT Máxima Calculada:</span> <span id="dsMaxTMT">--</span></p>
-        </div>
-        <div class="border p-2 space-y-1">
-          <h3 class="font-bold border-b pb-1" data-es="PERFIL DE TIRO Y CHIMENEA (STACK)" data-en="STACK & DRAFT PROFILE">PERFIL DE TIRO Y CHIMENEA (STACK)</h3>
-          <p><span data-es="Diámetro Interno Chimenea:" data-en="Stack Inner Diameter:">Diámetro Interno Chimenea:</span> <span id="dsStackDia">--</span></p>
-          <p><span data-es="Altura de Chimenea:" data-en="Stack Height:">Altura de Chimenea:</span> <span id="dsStackH">--</span></p>
-          <p><span data-es="Tiro Disponible en Piso:" data-en="Available Hearth Draft:">Tiro Disponible en Piso:</span> <span id="dsDraftHearth">--</span></p>
-          <p><span data-es="Velocidad Gases en Chimenea:" data-en="Flue Gas Velocity:">Velocidad Gases en Chimenea:</span> <span id="dsStackVel">--</span></p>
-        </div>
-      </div>
-
-      <div class="border p-2 text-xs space-y-1">
-        <h3 class="font-bold border-b pb-1" data-es="EVALUACIÓN MECÁNICA API 530 / ASME B31.3" data-en="API 530 / ASME B31.3 MECHANICAL EVALUATION">EVALUACIÓN MECÁNICA API 530 / ASME B31.3</h3>
-        <div class="grid grid-cols-2 gap-2">
-          <p><span data-es="Aleación Seleccionada:" data-en="Selected Alloy:">Aleación Seleccionada:</span> <span id="dsAlloy">--</span></p>
-          <p><span data-es="Schedule / NPS:" data-en="Pipe Schedule / NPS:">Schedule / NPS:</span> <span id="dsPipeSpec">--</span></p>
-          <p><span data-es="Espesor Mínimo Req. (API 530):" data-en="Min Req Thickness (API 530):">Espesor Mínimo Req. (API 530):</span> <span id="dsTmin">--</span></p>
-          <p><span data-es="MAWP ASME B31.3:" data-en="ASME B31.3 MAWP:">MAWP ASME B31.3:</span> <span id="dsMAWP">--</span></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- JavaScript Engine -->
-  <script>
-    // Pipe Database ASME B36.10M (NPS -> OD in mm & inches, Wall in mm & inches)
-    const PIPE_DATABASE = {
-      "2": { od_mm: 60.3, od_in: 2.375, sch: { "40": { mm: 3.91, in: 0.154 }, "80": { mm: 5.54, in: 0.218 }, "160": { mm: 8.74, in: 0.344 } } },
-      "3": { od_mm: 88.9, od_in: 3.500, sch: { "40": { mm: 5.49, in: 0.216 }, "80": { mm: 7.62, in: 0.300 }, "160": { mm: 11.13, in: 0.438 } } },
-      "4": { od_mm: 114.3, od_in: 4.500, sch: { "40": { mm: 6.02, in: 0.237 }, "80": { mm: 8.56, in: 0.337 }, "120": { mm: 11.13, in: 0.438 }, "160": { mm: 13.49, in: 0.531 } } },
-      "6": { od_mm: 168.3, od_in: 6.625, sch: { "40": { mm: 7.11, in: 0.280 }, "80": { mm: 10.97, in: 0.432 }, "120": { mm: 14.27, in: 0.562 }, "160": { mm: 18.26, in: 0.719 } } },
-      "8": { od_mm: 219.1, od_in: 8.625, sch: { "20": { mm: 6.35, in: 0.250 }, "40": { mm: 8.18, in: 0.322 }, "80": { mm: 12.70, in: 0.500 }, "120": { mm: 18.23, in: 0.718 }, "160": { mm: 23.01, in: 0.906 } } },
-      "10": { od_mm: 273.1, od_in: 10.750, sch: { "20": { mm: 6.35, in: 0.250 }, "40": { mm: 9.27, in: 0.365 }, "60": { mm: 12.70, in: 0.500 }, "80": { mm: 15.09, in: 0.594 }, "140": { mm: 25.40, in: 1.000 } } }
-    };
-
-    let currentUnitSystem = 'us';
-    let currentLanguage = 'es';
-    let chartDraft = null;
-    let chartTMT = null;
-
-    window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      initPipeSelectors();
-      initCharts();
-      calculateFuel();
-      calculate();
-    });
-
-    function setLanguage(lang) {
-      currentLanguage = lang;
-      document.getElementById('btnLangES').className = lang === 'es' 
-        ? 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors bg-orange-600 text-white'
-        : 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors text-slate-400 hover:text-white';
-      document.getElementById('btnLangEN').className = lang === 'en' 
-        ? 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors bg-orange-600 text-white'
-        : 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors text-slate-400 hover:text-white';
-
-      document.querySelectorAll('[data-es]').forEach(el => {
-        const text = el.getAttribute(`data-${lang}`);
-        if (text) {
-          if (el.tagName === 'INPUT' && el.type === 'button') {
-            el.value = text;
-          } else {
-            el.innerText = text;
-          }
+        function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+        function num(id, fallback) {
+            const v = parseFloat(document.getElementById(id).value);
+            return Number.isFinite(v) ? v : fallback;
         }
-      });
 
-      calculate();
-    }
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.getElementById('btnLangES').className = lang === 'es'
+                ? 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors bg-orange-600 text-white'
+                : 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors text-slate-400 hover:text-white';
+            document.getElementById('btnLangEN').className = lang === 'en'
+                ? 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors bg-orange-600 text-white'
+                : 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors text-slate-400 hover:text-white';
 
-    function setUnits(system) {
-      currentUnitSystem = system;
-      document.getElementById('btnMetric').className = system === 'metric' 
-        ? 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-orange-600 text-white'
-        : 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-400 hover:text-white';
-      document.getElementById('btnUS').className = system === 'us' 
-        ? 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-orange-600 text-white'
-        : 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-400 hover:text-white';
+            document.querySelectorAll('[data-es]').forEach(el => {
+                const text = el.getAttribute(`data-${lang}`);
+                if (text) el.innerText = text;
+            });
+            calculate();
+        }
 
-      document.querySelectorAll('.unit-len').forEach(e => e.innerText = system === 'metric' ? 'mm' : 'in');
-      document.querySelectorAll('.unit-dist').forEach(e => e.innerText = system === 'metric' ? 'm' : 'ft');
-      document.querySelectorAll('.unit-temp').forEach(e => e.innerText = system === 'metric' ? '°C' : '°F');
-      document.querySelectorAll('.unit-press').forEach(e => e.innerText = system === 'metric' ? 'bar' : 'psia');
-      document.querySelectorAll('.unit-press-d').forEach(e => e.innerText = system === 'metric' ? 'mmH2O' : 'inH2O');
-      document.querySelectorAll('.unit-press-drop').forEach(e => e.innerText = system === 'metric' ? 'bar' : 'psi');
-      document.querySelectorAll('.unit-power').forEach(e => e.innerText = system === 'metric' ? 'MW' : 'MMBtu/hr');
-      document.querySelectorAll('.unit-flux').forEach(e => e.innerText = system === 'metric' ? 'kW/m²' : 'Btu/hr·ft²');
-      document.querySelectorAll('.unit-mass-flow').forEach(e => e.innerText = system === 'metric' ? 'kg/hr' : 'lb/hr');
-      document.querySelectorAll('.unit-vel').forEach(e => e.innerText = system === 'metric' ? 'm/s' : 'ft/s');
+        function convertValue(id, factor, decimals) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const v = parseFloat(el.value);
+            if (!Number.isFinite(v)) return;
+            el.value = (v * factor).toFixed(decimals);
+        }
 
-      onPipeSelectChange();
-    }
+        function setUnits(system) {
+            if (currentUnitSystem === system) return;
+            currentUnitSystem = system;
 
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(el => {
-        el.classList.remove('border-orange-500', 'text-orange-400');
-        el.classList.add('border-transparent', 'text-slate-400');
-      });
+            document.getElementById('btnMetric').className = system === 'metric'
+                ? 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-orange-600 text-white'
+                : 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-400 hover:text-white';
+            document.getElementById('btnUS').className = system === 'us'
+                ? 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-orange-600 text-white'
+                : 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-400 hover:text-white';
 
-      document.getElementById(tabId).classList.remove('hidden');
-      const btn = document.getElementById('btn' + tabId.charAt(0).toUpperCase() + tabId.slice(1));
-      if (btn) {
-        btn.classList.add('border-orange-500', 'text-orange-400');
-        btn.classList.remove('border-transparent', 'text-slate-400');
-      }
-    }
+            const toMetric = system === 'metric';
+            // Duty: MMBtu/hr <-> MW
+            convertValue('duty', toMetric ? 0.293071 : (1 / 0.293071), 2);
+            // Length: ft <-> m
+            convertValue('tubeLength', toMetric ? 0.3048 : (1 / 0.3048), 2);
+            convertValue('stackHeight', toMetric ? 0.3048 : (1 / 0.3048), 1);
+            // Small length: in <-> mm
+            convertValue('stackDiameter', toMetric ? 25.4 : (1 / 25.4), 0);
+            convertValue('corrTol', toMetric ? 25.4 : (1 / 25.4), 2);
+            // Temperature: F <-> C
+            const tIn = document.getElementById('tempIn');
+            const tOut = document.getElementById('tempOut');
+            if (toMetric) {
+                tIn.value = ((parseFloat(tIn.value) - 32) * 5 / 9).toFixed(0);
+                tOut.value = ((parseFloat(tOut.value) - 32) * 5 / 9).toFixed(0);
+            } else {
+                tIn.value = ((parseFloat(tIn.value) * 9 / 5) + 32).toFixed(0);
+                tOut.value = ((parseFloat(tOut.value) * 9 / 5) + 32).toFixed(0);
+            }
+            // Pressure: psia <-> bar
+            convertValue('inletPress', toMetric ? 0.0689476 : (1 / 0.0689476), 2);
+            convertValue('designPress', toMetric ? 0.0689476 : (1 / 0.0689476), 2);
+            // Mass flow: lb/hr <-> kg/hr
+            convertValue('processFlow', toMetric ? 0.453592 : (1 / 0.453592), 0);
+            // Velocity: ft/s <-> m/s
+            convertValue('targetStackVel', toMetric ? 0.3048 : (1 / 0.3048), 2);
+            // Draft: inH2O <-> mmH2O
+            convertValue('targetHearthDraft', toMetric ? 25.4 : (1 / 25.4), 2);
+            // Fluid properties
+            convertValue('fluidRho', toMetric ? 16.0184634 : (1/16.0184634), 2); // lb/ft3 <-> kg/m3
+            // viscosity cP no conversion
+            convertValue('hInside', toMetric ? 5.678263 : (1/5.678263), 1); // Btu/hr.ft2.F <-> W/m2.K
+            convertValue('foulingR', toMetric ? 0.1761101838 : (1/0.1761101838), 5); // hr.ft2.F/Btu <-> m2.K/W
+            // Ambient temp
+            const amb = document.getElementById('ambTemp');
+            if (amb && Number.isFinite(parseFloat(amb.value))) {
+                amb.value = toMetric ? ((parseFloat(amb.value)-32)*5/9).toFixed(1) : ((parseFloat(amb.value)*9/5)+32).toFixed(1);
+            }
+            // Area: ft2 <-> m2
+            convertValue('acpArea', toMetric ? 0.092903 : (1/0.092903), 2);
 
-    function initPipeSelectors() {
-      const npsSelect = document.getElementById('npsSelect');
-      npsSelect.innerHTML = '';
-      Object.keys(PIPE_DATABASE).forEach(nps => {
-        const opt = document.createElement('option');
-        opt.value = nps;
-        opt.innerText = `NPS ${nps}"`;
-        if (nps === "4") opt.selected = true;
-        npsSelect.appendChild(opt);
-      });
-      onPipeSelectChange();
-    }
+            document.querySelectorAll('.unit-len').forEach(e => e.innerText = system === 'metric' ? 'mm' : 'in');
+            document.querySelectorAll('.unit-dist').forEach(e => e.innerText = system === 'metric' ? 'm' : 'ft');
+            document.querySelectorAll('.unit-temp').forEach(e => e.innerText = system === 'metric' ? '°C' : '°F');
+            document.querySelectorAll('.unit-press').forEach(e => e.innerText = system === 'metric' ? 'bar' : 'psia');
+            document.querySelectorAll('.unit-press-d').forEach(e => e.innerText = system === 'metric' ? 'mmH2O' : 'inH2O');
+            document.querySelectorAll('.unit-press-drop').forEach(e => e.innerText = system === 'metric' ? 'bar' : 'psi');
+            document.querySelectorAll('.unit-power').forEach(e => e.innerText = system === 'metric' ? 'MW' : 'MMBtu/hr');
+            document.querySelectorAll('.unit-flux').forEach(e => e.innerText = system === 'metric' ? 'kW/m²' : 'Btu/hr·ft²');
+            document.querySelectorAll('.unit-mass-flow').forEach(e => e.innerText = system === 'metric' ? 'kg/hr' : 'lb/hr');
+            document.querySelectorAll('.unit-vel').forEach(e => e.innerText = system === 'metric' ? 'm/s' : 'ft/s');
+            document.querySelectorAll('.unit-dens').forEach(e => e.innerText = system === 'metric' ? 'kg/m³' : 'lb/ft³');
+            document.querySelectorAll('.unit-htc').forEach(e => e.innerText = system === 'metric' ? 'W/m²·K' : 'Btu/hr·ft²·°F');
+            document.querySelectorAll('.unit-foul').forEach(e => e.innerText = system === 'metric' ? 'm²·K/W' : 'hr·ft²·°F/Btu');
+            document.querySelectorAll('.unit-area').forEach(e => e.innerText = system === 'metric' ? 'm²' : 'ft²');
 
-    function onPipeSelectChange() {
-      const nps = document.getElementById('npsSelect').value;
-      const schSelect = document.getElementById('schSelect');
-      const currentSch = schSelect.value;
-      schSelect.innerHTML = '';
+            // Re-sync pipe dimensions from selected NPS/Sch in the new unit system
+            onPipeSelectChange(false);
+            calculateFuel();
+        }
 
-      const schedules = Object.keys(PIPE_DATABASE[nps].sch);
-      schedules.forEach(sch => {
-        const opt = document.createElement('option');
-        opt.value = sch;
-        opt.innerText = `Sch ${sch}`;
-        if (sch === "40" || sch === currentSch) opt.selected = true;
-        schSelect.appendChild(opt);
-      });
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('border-orange-500', 'text-orange-400');
+                el.classList.add('border-transparent', 'text-slate-400');
+            });
+            document.getElementById(tabId).classList.remove('hidden');
+            const btn = document.getElementById('btn' + tabId.charAt(0).toUpperCase() + tabId.slice(1));
+            if (btn) {
+                btn.classList.add('border-orange-500', 'text-orange-400');
+                btn.classList.remove('border-transparent', 'text-slate-400');
+            }
+        }
 
-      const selectedSch = schSelect.value || schedules[0];
-      const pipeData = PIPE_DATABASE[nps];
+        function initPipeSelectors() {
+            const npsSelect = document.getElementById('npsSelect');
+            npsSelect.innerHTML = '';
+            Object.keys(PIPE_DATABASE).forEach(nps => {
+                const opt = document.createElement('option');
+                opt.value = nps;
+                opt.innerText = `NPS ${nps}"`;
+                if (nps === "4") opt.selected = true;
+                npsSelect.appendChild(opt);
+            });
+            onPipeSelectChange(false);
+        }
 
-      if (currentUnitSystem === 'metric') {
-        document.getElementById('tubeOD').value = pipeData.od_mm;
-        document.getElementById('tubeWall').value = pipeData.sch[selectedSch].mm;
-      } else {
-        document.getElementById('tubeOD').value = pipeData.od_in;
-        document.getElementById('tubeWall').value = pipeData.sch[selectedSch].in;
-      }
+        function onPipeSelectChange(doCalc = true) {
+            const nps = document.getElementById('npsSelect').value;
+            const schSelect = document.getElementById('schSelect');
+            const currentSch = schSelect.value;
+            schSelect.innerHTML = '';
 
-      calculate();
-    }
+            const schedules = Object.keys(PIPE_DATABASE[nps].sch);
+            schedules.forEach(sch => {
+                const opt = document.createElement('option');
+                opt.value = sch;
+                opt.innerText = `Sch ${sch}`;
+                if (sch === currentSch || (!schedules.includes(currentSch) && sch === "40")) opt.selected = true;
+                schSelect.appendChild(opt);
+            });
 
-    function calculateFuel() {
-      const ch4 = parseFloat(document.getElementById('f_CH4').value) || 0;
-      const c2h6 = parseFloat(document.getElementById('f_C2H6').value) || 0;
-      const c3h8 = parseFloat(document.getElementById('f_C3H8').value) || 0;
-      const h2 = parseFloat(document.getElementById('f_H2').value) || 0;
-      const co2 = parseFloat(document.getElementById('f_CO2').value) || 0;
-      const h2s = parseFloat(document.getElementById('f_H2S').value) || 0;
+            const selectedSch = schSelect.value || schedules[0];
+            const pipeData = PIPE_DATABASE[nps];
 
-      const total = ch4 + c2h6 + c3h8 + h2 + co2 + h2s;
-      const mw = (ch4 * 16.04 + c2h6 * 30.07 + c3h8 * 44.1 + h2 * 2.016 + co2 * 44.01 + h2s * 34.08) / (total || 1);
-      const lhvMJ = (ch4 * 802 + c2h6 * 1428 + c3h8 * 2040 + h2 * 242) / (total || 1) / (mw / 1000);
+            if (currentUnitSystem === 'metric') {
+                document.getElementById('tubeOD').value = pipeData.od_mm;
+                document.getElementById('tubeWall').value = pipeData.sch[selectedSch].mm;
+            } else {
+                document.getElementById('tubeOD').value = pipeData.od_in;
+                document.getElementById('tubeWall').value = pipeData.sch[selectedSch].in;
+            }
+            if (doCalc) calculate();
+        }
 
-      document.getElementById('resMW').innerText = mw.toFixed(2) + ' g/mol';
-      document.getElementById('resLHV').innerText = currentUnitSystem === 'metric' ? lhvMJ.toFixed(1) + ' MJ/kg' : (lhvMJ * 429.9).toFixed(0) + ' Btu/lb';
+        function getAllowableStressKsi(alloy, tempF) {
+            const table = ALLOWABLE_STRESS_KSI[alloy] || ALLOWABLE_STRESS_KSI["P22"];
+            if (tempF <= table[0].t) return table[0].s;
+            for (let i = 0; i < table.length - 1; i++) {
+                const a = table[i], b = table[i + 1];
+                if (tempF >= a.t && tempF <= b.t) {
+                    const r = (tempF - a.t) / (b.t - a.t);
+                    return a.s + r * (b.s - a.s);
+                }
+            }
+            const last = table[table.length - 1];
+            // Extrapolate conservatively downward, floor at 1 ksi
+            if (tempF > last.t) {
+                const prev = table[table.length - 2];
+                const slope = (last.s - prev.s) / (last.t - prev.t);
+                return Math.max(1.0, last.s + slope * (tempF - last.t));
+            }
+            return last.s;
+        }
 
-      const pH2O = 0.12;
-      const pSO3 = (h2s / 100) * 0.02 * 0.10;
-      let dewPointC = 120;
-      if (pSO3 > 0) {
-        const invT = 0.002276 - 0.000029 * Math.log(pH2O) - 0.000085 * Math.log(pSO3) + 0.0000161 * Math.log(pH2O) * Math.log(pSO3);
-        dewPointC = (1 / invT) - 273.15;
-      }
-      document.getElementById('resAcidDew').innerText = currentUnitSystem === 'metric' ? dewPointC.toFixed(1) + ' °C' : ((dewPointC * 9/5) + 32).toFixed(1) + ' °F';
+        function calculateFuel() {
+            const ch4 = Math.max(0, num('f_CH4', 0));
+            const c2h6 = Math.max(0, num('f_C2H6', 0));
+            const c3h8 = Math.max(0, num('f_C3H8', 0));
+            const h2 = Math.max(0, num('f_H2', 0));
+            const co2 = Math.max(0, num('f_CO2', 0));
+            const h2s = Math.max(0, num('f_H2S', 0));
 
-      calculate();
-    }
+            const total = ch4 + c2h6 + c3h8 + h2 + co2 + h2s;
+            const n = total > 0 ? total : 1;
+            // Normalize for calculations
+            const x = { ch4: ch4/n, c2h6: c2h6/n, c3h8: c3h8/n, h2: h2/n, co2: co2/n, h2s: h2s/n };
 
-    function calculate() {
-      const isUS = currentUnitSystem === 'us';
-      const duty = parseFloat(document.getElementById('duty').value) || (isUS ? 17.0 : 5.0);
-      const eff = parseFloat(document.getElementById('efficiency').value) || 84.3;
+            const mw = x.ch4 * 16.04 + x.c2h6 * 30.07 + x.c3h8 * 44.1 + x.h2 * 2.016 + x.co2 * 44.01 + x.h2s * 34.08;
+            // Gross heats (kJ/mol): CH4 890, C2H6 1560, C3H8 2220, H2 286, H2S 518
+            // LHV (kJ/mol): CH4 802, C2H6 1428, C3H8 2044, H2 242, H2S 518
+            const lhvKJmol = x.ch4 * 802 + x.c2h6 * 1428.6 + x.c3h8 * 2043.9 + x.h2 * 241.8 + x.h2s * 518;
+            const lhvKJkg = lhvKJmol / (mw / 1000);
+            currentLHV_Btulb = lhvKJkg * 0.429923; // kJ/kg to Btu/lb
 
-      // Duty Distribution Split
-      const dutyRad = duty * 0.595;
-      const dutyShield = duty * 0.180;
-      const dutyConv = duty * 0.225;
+            document.getElementById('resMW').innerText = mw.toFixed(2) + ' g/mol';
+            document.getElementById('resLHV').innerText = currentUnitSystem === 'metric'
+                ? (lhvKJkg / 1000).toFixed(2) + ' MJ/kg'
+                : currentLHV_Btulb.toFixed(0) + ' Btu/lb';
 
-      document.getElementById('resTotalDuty').innerText = duty.toFixed(2);
-      document.getElementById('resEff').innerText = eff.toFixed(1);
-      document.getElementById('lblSumDuty').innerText = duty.toFixed(2);
-      document.getElementById('tblTotalDuty').innerText = duty.toFixed(2);
+            // Acid dew point (Verhoff/Banchero style approximation, screening only)
+            // Assume flue gas moisture fraction ~0.11 mol/mol for NG, SO3 formed from small fraction of SO2
+            const pH2O_atm = 0.11;
+            const so2_ppm = x.h2s * 1e6; // rough: all S -> SO2
+            const so3_ppm = so2_ppm * 0.03; // 3% conversion assumption
+            const pSO3_atm = Math.max(so3_ppm * 1e-6, 1e-9);
+            let dewPointC = 120;
+            if (x.h2s > 0.00001) {
+                // Verhoff & Banchero correlation (simplified)
+                const invT = 0.002276 - 0.00002943 * Math.log(pH2O_atm) - 0.0000858 * Math.log(pSO3_atm) + 0.0000062 * Math.log(pH2O_atm) * Math.log(pSO3_atm);
+                dewPointC = (1 / invT) - 273.15;
+                dewPointC = clamp(dewPointC, 90, 180);
+            } else {
+                // Water dew point approx for NG flue gas
+                dewPointC = 55;
+            }
 
-      document.getElementById('resDutyRad').innerText = dutyRad.toFixed(2);
-      document.getElementById('resDutyShield').innerText = dutyShield.toFixed(2);
-      document.getElementById('resDutyConv').innerText = dutyConv.toFixed(2);
+            document.getElementById('resAcidDew').innerText = currentUnitSystem === 'metric'
+                ? dewPointC.toFixed(1) + ' °C'
+                : ((dewPointC * 9 / 5) + 32).toFixed(1) + ' °F';
 
-      document.getElementById('barRadiant').style.width = '59.5%';
-      document.getElementById('barShield').style.width = '18.0%';
-      document.getElementById('barConvection').style.width = '22.5%';
+            const warn = document.getElementById('fuelWarn');
+            if (warn) {
+                if (Math.abs(total - 100) > 0.5) {
+                    warn.classList.remove('hidden');
+                    warn.innerText = (currentLanguage === 'es'
+                        ? `Aviso: la composición suma ${total.toFixed(2)}%. El cálculo se normaliza a 100%.`
+                        : `Warning: composition totals ${total.toFixed(2)}%. Calculation is normalized to 100%.`);
+                } else {
+                    warn.classList.add('hidden');
+                }
+            }
 
-      // Fuel Flow Rate Calculation
-      const fuelFlow = isUS ? 797.2 : 361.6;
-      document.getElementById('resFuelFlow').innerText = fuelFlow.toFixed(1);
+            calculate();
+        }
 
-      // Flue Gas Temperatures
-      const bwt = isUS ? 1487.6 : 808.7;
-      const tempBeforeConv = isUS ? 897.4 : 480.8;
-      const stackTemp = isUS ? 552.8 : 289.3;
+        function cpFlueGas_kJkgK(tC) {
+            // Approx flue gas Cp (kJ/kg.K) for NG products, typical excess air
+            return 1.005 + 0.00021 * tC + 1.6e-8 * tC * tC;
+        }
+        function meanCpFlueGas_kJkgK(t1C, t2C) {
+            const steps = 4;
+            let sum = 0;
+            for (let i = 0; i <= steps; i++) {
+                const t = t1C + (t2C - t1C) * i / steps;
+                const w = (i === 0 || i === steps) ? 1 : 2;
+                sum += w * cpFlueGas_kJkgK(t);
+            }
+            return sum / (2 * steps);
+        }
 
-      document.getElementById('resBWT').innerText = bwt.toFixed(1);
-      document.getElementById('resTempBeforeConv').innerText = tempBeforeConv.toFixed(1);
-      document.getElementById('resStackTemp').innerText = stackTemp.toFixed(1);
+        function calculate() {
+            const isUS = currentUnitSystem === 'us';
 
-      // Stack & Draft Calculations
-      const hearthDraft = parseFloat(document.getElementById('targetHearthDraft').value) || (isUS ? -0.10 : -2.5);
-      const bridgeWallDraft = hearthDraft + (isUS ? 0.05 : 1.25);
-      const convBankDraft = bridgeWallDraft - (isUS ? 0.35 : 8.89);
-      const damperDraft = convBankDraft - (isUS ? 0.12 : 3.05);
-      const stackTipDraft = 0.0;
+            // 1. Capacidad Absorbida
+            const dutyInput = Math.max(0.1, num('duty', isUS ? 17.0 : 4.98));
+            const dutyMMBtu = isUS ? dutyInput : dutyInput / 0.293071; // MMBtu/hr
+            const dutyW = dutyMMBtu * 293071; // W (since 1 MMBtu/hr = 293071 W)
+            const duty_kW = dutyW / 1000;
 
-      // Render Coil Performance Table
-      renderCoilTable(isUS);
+            // 2. Quemadores y eficiencia (input)
+            const burnerCount = clamp(parseInt(document.getElementById('burnerCount').value) || 4, 1, 100);
+            const effInput = clamp(num('efficiency', 84.3), 40, 98);
+            const firedDutyMMBtu = dutyMMBtu / (effInput / 100);
+            const firedDuty_kW = duty_kW / (effInput / 100);
 
-      // Update Charts & Visuals
-      const maxTMT = isUS ? 797 : 425;
-      const tempOut = isUS ? 711 : 377;
-      updateCharts([hearthDraft, bridgeWallDraft, convBankDraft, damperDraft, stackTipDraft], maxTMT, tempOut);
-      renderSVGVisualizer(maxTMT);
-      updateDatasheet(dutyRad, maxTMT, hearthDraft);
-    }
+            const perBurnerRelease = isUS ? (firedDutyMMBtu / burnerCount) : ((firedDuty_kW / 1000) / burnerCount);
+            document.getElementById('resBurnerRelease').innerText = perBurnerRelease.toFixed(3) + (isUS ? ' MMBtu/hr' : ' MW');
 
-    function renderCoilTable(isUS) {
-      const tbody = document.getElementById('coilTableBody');
-      
-      const coils = [
-        { name: "Convection 1", duty: isUS ? "3.82 MMBtu/hr" : "1.12 MW", tin: isUS ? "452°F" : "233°C", tout: isUS ? "505°F" : "263°C", pin: isUS ? "129.0 psia" : "8.89 bar", pout: isUS ? "115.6 psia" : "7.97 bar", fluxAvg: isUS ? "11510" : "36.3", fluxPeak: isUS ? "13495" : "42.5", tmtAvg: isUS ? "510°F" : "265°C", tmtMax: isUS ? "552°F" : "289°C" },
-        { name: "Shield 1", duty: isUS ? "3.06 MMBtu/hr" : "0.90 MW", tin: isUS ? "505°F" : "263°C", tout: isUS ? "547°F" : "286°C", pin: isUS ? "115.6 psia" : "7.97 bar", pout: isUS ? "106.7 psia" : "7.35 bar", fluxAvg: isUS ? "16117" : "50.8", fluxPeak: isUS ? "16404" : "51.7", tmtAvg: isUS ? "591°F" : "310°C", tmtMax: isUS ? "610°F" : "321°C" },
-        { name: "Radiant 1", duty: isUS ? "4.84 MMBtu/hr" : "1.42 MW", tin: isUS ? "547°F" : "286°C", tout: isUS ? "618°F" : "325°C", pin: isUS ? "106.7 psia" : "7.35 bar", pout: isUS ? "99.5 psia" : "6.86 bar", fluxAvg: isUS ? "8278" : "26.1", fluxPeak: isUS ? "8429" : "26.6", tmtAvg: isUS ? "629°F" : "331°C", tmtMax: isUS ? "659°F" : "348°C" },
-        { name: "Radiant 2", duty: isUS ? "3.26 MMBtu/hr" : "0.95 MW", tin: isUS ? "618°F" : "325°C", tout: isUS ? "673°F" : "356°C", pin: isUS ? "99.5 psia" : "6.86 bar", pout: isUS ? "97.8 psia" : "6.74 bar", fluxAvg: isUS ? "9555" : "30.1", fluxPeak: isUS ? "9947" : "31.3", tmtAvg: isUS ? "707°F" : "375°C", tmtMax: isUS ? "733°F" : "389°C" },
-        { name: "Radiant 3", duty: isUS ? "2.01 MMBtu/hr" : "0.59 MW", tin: isUS ? "673°F" : "356°C", tout: isUS ? "711°F" : "377°C", pin: isUS ? "97.8 psia" : "6.74 bar", pout: isUS ? "97.6 psia" : "6.73 bar", fluxAvg: isUS ? "9207" : "29.0", fluxPeak: isUS ? "9590" : "30.2", tmtAvg: isUS ? "776°F" : "413°C", tmtMax: isUS ? "797°F" : "425°C" }
-      ];
+            // 3. Tubos por zona
+            const nRad = Math.max(1, parseInt(document.getElementById('tubeCountRad').value) || 36);
+            const nShield = Math.max(0, parseInt(document.getElementById('tubeCountShield').value) || 12);
+            const nConv = Math.max(0, parseInt(document.getElementById('tubeCountConv').value) || 24);
+            const totalTubes = nRad + nShield + nConv;
+            document.getElementById('resTotalTubes').innerText = totalTubes;
 
-      tbody.innerHTML = coils.map(c => `
+            // Dimensiones de tubos
+            const odVal = Math.max(0.1, num('tubeOD', isUS ? 4.5 : 114.3));
+            const lenVal = Math.max(0.1, num('tubeLength', isUS ? 40 : 12.2));
+            const wallVal = Math.max(0.01, num('tubeWall', isUS ? 0.237 : 6.02));
+            const od_m = isUS ? (odVal * 0.0254) : (odVal / 1000);
+            const len_m = isUS ? (lenVal * 0.3048) : lenVal;
+            const od_in = isUS ? odVal : (odVal / 25.4);
+            const wall_in = isUS ? wallVal : (wallVal / 25.4);
+            const od_ft = od_in / 12;
+            const len_ft = isUS ? lenVal : (lenVal / 0.3048);
+
+            // Áreas (m2 y ft2)
+            const areaRad_m2 = Math.max(0.1, nRad * Math.PI * od_m * len_m);
+            const areaShield_m2 = Math.max(0.1, nShield * Math.PI * od_m * len_m);
+            const areaConv_m2 = Math.max(0.1, nConv * Math.PI * od_m * len_m);
+            const areaRad_ft2 = areaRad_m2 * 10.7639;
+            const areaShield_ft2 = areaShield_m2 * 10.7639;
+            const areaConv_ft2 = areaConv_m2 * 10.7639;
+
+            // Distribución de carga por zona (basada en servicio: radiante directa, shield rad+conv, convectiva)
+            // Se usa split de calor absorbido como fracción de duty total. Para diseño preliminar se parte de áreas,
+            // pero el balance de gases se resuelve por energía.
+            const wRad = nRad * 1.0;
+            const wShield = nShield * 0.85;
+            const wConv = nConv * 0.55;
+            const wTotal = (wRad + wShield + wConv) || 1;
+            const pctRad = wRad / wTotal;
+            const pctShield = wShield / wTotal;
+            const pctConv = wConv / wTotal;
+
+            const dutyRad = dutyInput * pctRad;
+            const dutyShield = dutyInput * pctShield;
+            const dutyConv = dutyInput * pctConv;
+
+            document.getElementById('resTotalDuty').innerText = dutyInput.toFixed(2);
+            document.getElementById('resEff').innerText = effInput.toFixed(1);
+            document.getElementById('lblSumDuty').innerText = dutyInput.toFixed(2);
+            document.getElementById('tblTotalDuty').innerText = dutyInput.toFixed(2);
+
+            document.getElementById('resDutyRad').innerText = dutyRad.toFixed(2);
+            document.getElementById('resDutyShield').innerText = dutyShield.toFixed(2);
+            document.getElementById('resDutyConv').innerText = dutyConv.toFixed(2);
+
+            const pR = (pctRad * 100).toFixed(1);
+            const pS = (pctShield * 100).toFixed(1);
+            const pC = (pctConv * 100).toFixed(1);
+            document.getElementById('barRadiant').style.width = `${pR}%`;
+            document.getElementById('barShield').style.width = `${pS}%`;
+            document.getElementById('barConvection').style.width = `${pC}%`;
+            document.getElementById('pctRad').innerText = `${pR}%`;
+            document.getElementById('pctShield').innerText = `${pS}%`;
+            document.getElementById('pctConv').innerText = `${pC}%`;
+
+            // 4. Combustión (real, estequiometría)
+            const ch4 = Math.max(0, num('f_CH4', 0));
+            const c2h6 = Math.max(0, num('f_C2H6', 0));
+            const c3h8 = Math.max(0, num('f_C3H8', 0));
+            const h2 = Math.max(0, num('f_H2', 0));
+            const co2 = Math.max(0, num('f_CO2', 0));
+            const h2s = Math.max(0, num('f_H2S', 0));
+            const totalMol = (ch4 + c2h6 + c3h8 + h2 + co2 + h2s) || 1;
+            const x = { ch4: ch4/totalMol, c2h6: c2h6/totalMol, c3h8: c3h8/totalMol, h2: h2/totalMol, co2: co2/totalMol, h2s: h2s/totalMol };
+            const mwFuel = x.ch4*16.042 + x.c2h6*30.069 + x.c3h8*44.096 + x.h2*2.016 + x.co2*44.01 + x.h2s*34.081;
+            // LHV (kJ/mol fuel) y HHV
+            const lhvMol = x.ch4*802.34 + x.c2h6*1427.86 + x.c3h8*2043.99 + x.h2*241.826 + x.h2s*518.0; // kJ/mol
+            const hhvMol = x.ch4*890.36 + x.c2h6*1559.88 + x.c3h8*2220.05 + x.h2*285.83 + x.h2s*562.59; // kJ/mol
+            const lhvMass_kJkg = lhvMol / (mwFuel / 1000); // kJ/kg
+            const hhvMass_kJkg = hhvMol / (mwFuel / 1000);
+            currentLHV_Btulb = lhvMass_kJkg * 0.429923;
+
+            // Estequiometría (kmol por kmol fuel)
+            const O2_stoich = x.ch4*2 + x.c2h6*3.5 + x.c3h8*5 + x.h2*0.5 + x.h2s*1.5;
+            const airStoich = O2_stoich / 0.21;
+            const excessAir = clamp(num('excessAir', 15), 0, 300);
+            const airActual = airStoich * (1 + excessAir / 100);
+            const nCO2 = x.ch4*1 + x.c2h6*2 + x.c3h8*3 + x.co2;
+            const nH2O = x.ch4*2 + x.c2h6*3 + x.c3h8*4 + x.h2*1 + x.h2s*1;
+            const nSO2 = x.h2s;
+            const nO2 = O2_stoich * (excessAir / 100);
+            const nN2 = airActual * 0.79;
+            const nFG = nCO2 + nH2O + nSO2 + nO2 + nN2;
+            const mwFG = (nCO2*44.01 + nH2O*18.015 + nSO2*64.066 + nO2*31.999 + nN2*28.014) / Math.max(nFG, 1e-9);
+
+            // Masas
+            const fuelMass_kg_s = (firedDuty_kW) / Math.max(lhvMass_kJkg, 1); // kW / (kJ/kg) = kg/s
+            const fuelMass_kg_hr = fuelMass_kg_s * 3600;
+            const fuelMass_lb_hr = fuelMass_kg_hr * 2.20462262;
+            const airMass_kg_hr = fuelMass_kg_hr * (airActual * 28.962) / Math.max(mwFuel, 1e-9);
+            const fgMass_kg_hr = fuelMass_kg_hr * (nFG * mwFG) / Math.max(mwFuel, 1e-9);
+            const fgMass_lb_hr = fgMass_kg_hr * 2.20462262;
+
+            document.getElementById('resFuelFlow').innerText = isUS ? fuelMass_lb_hr.toFixed(1) : fuelMass_kg_hr.toFixed(1);
+
+            // 5. Balance térmico de gases (real por energía)
+            const ambIn = num('ambTemp', isUS ? 59 : 15);
+            const tAirC = isUS ? ((ambIn - 32) * 5/9) : ambIn; // aire ambiente
+            const tRefC = 25.0; // referencia LHV
+            // Pérdidas: pared + no contabilizadas
+            const qWallFrac = clamp(num('wallLossPct', 2.0), 0, 20) / 100;
+            const qUnaccountedFrac = 0.005;
+            const Q_fired_kW = firedDuty_kW;
+            const Q_wall_kW = Q_fired_kW * qWallFrac;
+            const Q_unacc_kW = Q_fired_kW * qUnaccountedFrac;
+            const Q_absorbed_kW = duty_kW;
+            const Q_stack_kW = Math.max(0, Q_fired_kW - Q_absorbed_kW - Q_wall_kW - Q_unacc_kW);
+
+            // Temperatura adiabática de llama (sin disipación), por balance sensible de humos
+            // Q_fired + m_air*Cp_air*(T_air-T_ref) = m_fg*∫Cp_fg dT (T_ref->Tad)
+            const cpAir = 1.005; // kJ/kg.K
+            const Q_to_fg_kW = Q_fired_kW + (airMass_kg_hr/3600)*cpAir*(tAirC - tRefC);
+            // Resolver Tad iterativamente
+            let TadC = 1800;
+            for (let i = 0; i < 30; i++) {
+                const cpMean = meanCpFlueGas_kJkgK(tRefC, TadC);
+                const TadNew = tRefC + Q_to_fg_kW / Math.max((fgMass_kg_hr/3600) * cpMean, 1e-9);
+                if (Math.abs(TadNew - TadC) < 0.5) { TadC = TadNew; break; }
+                TadC = TadNew;
+            }
+            TadC = clamp(TadC, 800, 2400);
+
+            // Temperaturas por zona por balance de energía en gases
+            // Distribución de pérdidas de pared por zona proporcional a superficie/temperatura (simplificada)
+            const wallRad = Q_wall_kW * 0.55;
+            const wallShield = Q_wall_kW * 0.15;
+            const wallConv = Q_wall_kW * 0.30;
+
+            const Qrad_kW = duty_kW * pctRad;
+            const Qshield_kW = duty_kW * pctShield;
+            const Qconv_kW = duty_kW * pctConv;
+
+            function solveTout(TinC, Qremoved_kW) {
+                // m_fg*Cp_mean*(Tin-Tout) = Qremoved
+                let Tout = TinC - 100;
+                for (let i=0;i<25;i++){
+                    const cpM = meanCpFlueGas_kJkgK(Tout, TinC);
+                    const ToutNew = TinC - Qremoved_kW / Math.max((fgMass_kg_hr/3600)*cpM, 1e-9);
+                    if (Math.abs(ToutNew - Tout) < 0.2) { Tout = ToutNew; break; }
+                    Tout = ToutNew;
+                }
+                return clamp(Tout, tAirC+10, TinC-1);
+            }
+
+            const Tg_bwtC = solveTout(TadC, Qrad_kW + wallRad);
+            const Tg_shieldOutC = solveTout(Tg_bwtC, Qshield_kW + wallShield);
+            const Tg_stackC = solveTout(Tg_shieldOutC, Qconv_kW + wallConv);
+            // Verificación: stack loss por balance debería coincidir con Q_stack_kW
+            const cpStack = meanCpFlueGas_kJkgK(tRefC, Tg_stackC);
+            const Q_stack_check_kW = (fgMass_kg_hr/3600) * cpStack * (Tg_stackC - tRefC);
+            // eficiencia calculada por balance
+            const effCalc = (Q_absorbed_kW / Math.max(Q_fired_kW,1)) * 100;
+            const stackTemp_F = Tg_stackC * 9/5 + 32;
+            const bwt_F = Tg_bwtC * 9/5 + 32;
+            const tempBeforeConv_F = Tg_shieldOutC * 9/5 + 32;
+
+            document.getElementById('resBWT').innerText = isUS ? bwt_F.toFixed(1) : Tg_bwtC.toFixed(1);
+            document.getElementById('resTempBeforeConv').innerText = isUS ? tempBeforeConv_F.toFixed(1) : Tg_shieldOutC.toFixed(1);
+            document.getElementById('resStackTemp').innerText = isUS ? stackTemp_F.toFixed(1) : Tg_stackC.toFixed(1);
+            // Mostrar eficiencia calculada (balance) como referencia en tooltip-like note? Actualizamos el campo mostrado a la calculada real
+            // pero mantenemos el input del usuario como "objetivo"; mostramos la real en notas.
+            // 6. Flujos de calor (Btu/hr·ft²)
+            const dutyRad_Btu = dutyMMBtu * pctRad * 1e6;
+            const dutyShield_Btu = dutyMMBtu * pctShield * 1e6;
+            const dutyConv_Btu = dutyMMBtu * pctConv * 1e6;
+
+            const fluxRadAvg_US = dutyRad_Btu / Math.max(areaRad_ft2, 0.1);
+            // Factor de maldistribución circunferencial (API 560 considera picos; depende de nº quemadores/disposición)
+            const burnerMaldistributionFactor = 1.15 + (0.8 / Math.sqrt(burnerCount));
+            const fluxRadPeak_US = fluxRadAvg_US * burnerMaldistributionFactor;
+            const fluxShieldAvg_US = dutyShield_Btu / Math.max(areaShield_ft2, 0.1);
+            const fluxShieldPeak_US = fluxShieldAvg_US * 1.20; // shock row / primera fila
+            const fluxConvAvg_US = dutyConv_Btu / Math.max(areaConv_ft2, 0.1);
+            const fluxConvPeak_US = fluxConvAvg_US * 1.10;
+
+            // 7. Proceso
+            const tIn_val = num('tempIn', isUS ? 452 : 233);
+            const tOut_val = num('tempOut', isUS ? 711 : 377);
+            const tIn_F = isUS ? tIn_val : (tIn_val * 9 / 5) + 32;
+            const tOut_F = isUS ? tOut_val : (tOut_val * 9 / 5) + 32;
+            const dT_F = tOut_F - tIn_F;
+
+            const tConvOut_F = tIn_F + dT_F * pctConv;
+            const tShieldOut_F = tConvOut_F + dT_F * pctShield;
+            const tRad1Out_F = tShieldOut_F + dT_F * (pctRad * 0.48);
+            const tRad2Out_F = tRad1Out_F + dT_F * (pctRad * 0.32);
+            const tRad3Out_F = tOut_F;
+
+            // 8. TMT (cálculo por resistencias térmicas)
+            // TMT = T_fluido + q_peak * (R_film + R_wall + R_fouling)
+            const kWall = 24; // Btu/hr.ft.F (acero Cr-Mo típico; se puede refinar por material)
+            const Rwall = (wall_in/12) / kWall; // hr.ft2.F/Btu
+            const Rfouling_in = Math.max(0, num('foulingR', isUS ? 0.002 : 0.00035));
+            const Rfouling = isUS ? Rfouling_in : (Rfouling_in / 0.1761101838); // a hr.ft2.F/Btu
+            const hInside_in = Math.max(1, num('hInside', isUS ? 200 : 1135));
+            const hInside_btu = isUS ? hInside_in : (hInside_in / 5.678263); // a Btu/hr.ft2.F
+            const Rfilm = 1 / hInside_btu;
+            const Rtotal = Rfilm + Rwall + Rfouling;
+            // TMT en punto más caliente (salida radiante, pico)
+            const maxTMT_F = tRad3Out_F + fluxRadPeak_US * Rtotal;
+            const maxTMT_display = isUS ? maxTMT_F : (maxTMT_F - 32) * 5 / 9;
+
+            // 9. Caída de presión proceso (Darcy-Weisbach)
+            const passes = Math.max(1, parseInt(document.getElementById('passes').value) || 2);
+            const flowMass_val = Math.max(1, num('processFlow', isUS ? 250000 : 113398));
+            const flow_kg_s = (isUS ? flowMass_val * 0.453592 : flowMass_val) / 3600;
+            // Propiedades de proceso (ingresadas por usuario)
+            const rhoIn = Math.max(1, num('fluidRho', isUS ? 43.7 : 700));
+            const rhoProcess = isUS ? (rhoIn * 16.0184634) : rhoIn; // kg/m3
+            const muCp = Math.max(0.001, num('fluidMu', 0.8));
+            const muProcess = muCp * 0.001; // Pa.s
+            const id_m = Math.max(0.01, od_m - 2 * (isUS ? wallVal*0.0254 : wallVal/1000));
+            const areaFlow_m2 = Math.PI * Math.pow(id_m/2, 2);
+            const velocity_ms = flow_kg_s / (rhoProcess * areaFlow_m2 * passes);
+            const Re = rhoProcess * velocity_ms * id_m / Math.max(muProcess, 1e-9);
+            // Fricción Darcy (Haaland explícito)
+            const eps = 0.000045; // m rugosidad acero comercial
+            const relRough = eps / id_m;
+            let fDarcy = 0.02;
+            if (Re > 0) {
+                const aa = Math.pow(relRough/3.7, 1.11);
+                const bb = 6.9 / Math.max(Re, 1);
+                fDarcy = Math.pow(-1.8 * Math.log10(aa + bb), -2);
+                if (!Number.isFinite(fDarcy) || fDarcy <= 0) fDarcy = 64/Math.max(Re,1);
+            }
+            const Ltotal_m = (totalTubes / Math.max(passes,1)) * len_m;
+            // K fittings (retornos, entradas) aproximado
+            const Kfittings = 2.0 * (totalTubes / Math.max(passes,1)) + 4.0;
+            const dpPa = (fDarcy * (Ltotal_m / id_m) + Kfittings) * 0.5 * rhoProcess * velocity_ms * velocity_ms;
+            const dpPsi = dpPa / 6894.757;
+            const dpDisplay = isUS ? dpPsi : (dpPsi * 0.0689476);
+            document.getElementById('tblDeltaP').innerText = dpDisplay.toFixed(2);
+
+            // 9b. Lobo-Evans (API 560) - verificación radiante
+            const acp_in = Math.max(1, num('acpArea', isUS ? 450 : 41.8));
+            const acp_ft2 = isUS ? acp_in : (acp_in / 0.092903);
+            const alpha = clamp(num('alphaFactor', 0.82), 0.1, 1.0);
+            const Ts_F = (tShieldOut_F + tRad3Out_F) / 2 + (fluxRadAvg_US * Rtotal); // temp piel efectiva radiante
+            const Ts_R = Ts_F + 459.67;
+            // Resolver Tg (Rankine) desde Lobo-Evans: Qr/(Acp*alpha) = 0.173*((Tg/100)^4 - (Ts/100)^4)
+            const qOverAcpAlpha = dutyRad_Btu / Math.max(acp_ft2 * alpha, 1);
+            let TgR_LE = Ts_R + 400;
+            for (let i=0;i<40;i++){
+                const f = 0.173*(Math.pow(TgR_LE/100,4) - Math.pow(Ts_R/100,4)) - qOverAcpAlpha;
+                const df = 0.173*4*Math.pow(TgR_LE/100,3)/100;
+                const next = TgR_LE - f/Math.max(df,1e-9);
+                if (Math.abs(next-TgR_LE) < 0.1) { TgR_LE = next; break; }
+                TgR_LE = clamp(next, Ts_R+50, 4000);
+            }
+            const TgLE_F = TgR_LE - 459.67;
+            const TgLE_C = (TgLE_F - 32) * 5/9;
+
+            // 10. Stack / Tiro (real: tiro natural + pérdidas)
+            const stackH_val = Math.max(1, num('stackHeight', isUS ? 80 : 24.4));
+            const stackD_val = Math.max(1, num('stackDiameter', isUS ? 48 : 1220));
+            const stackH_m = isUS ? (stackH_val * 0.3048) : stackH_val;
+            const stackD_m = isUS ? (stackD_val * 0.0254) : (stackD_val / 1000);
+            const stackH_ft = stackH_m / 0.3048;
+            const stackArea_m2 = Math.PI * Math.pow(stackD_m/2, 2);
+
+            const TambC = tAirC;
+            const TambK = TambC + 273.15;
+            const TstackK = Tg_stackC + 273.15;
+            // Densidad de humos a temperatura de chimenea (gas ideal, P atm)
+            const Pamb_Pa = 101325;
+            const rho_fg_stack = Pamb_Pa * (mwFG/1000) / (8.314462 * TstackK); // kg/m3
+            const rho_air_amb = Pamb_Pa * 0.02897 / (8.314462 * TambK);
+            // Tiro teórico disponible (Pa) = g * H * (rho_amb - rho_fg)
+            const g = 9.80665;
+            const draftAvailable_Pa = g * stackH_m * (rho_air_amb - rho_fg_stack);
+            const draftAvailable_inH2O = draftAvailable_Pa / 249.08891;
+
+            // Velocidad real en chimenea
+            const volFlow_m3s = (fgMass_kg_hr/3600) / Math.max(rho_fg_stack, 0.01);
+            const actualVel_ms = volFlow_m3s / Math.max(stackArea_m2, 0.001);
+            const actualVel_fts = actualVel_ms / 0.3048;
+            const actualVel_display = isUS ? actualVel_fts : actualVel_ms;
+
+            // Pérdidas de tiro (Pa) = suma K * 0.5*rho*v^2
+            const qVel_Pa = 0.5 * rho_fg_stack * actualVel_ms * actualVel_ms;
+            const K_burner = 1.5;
+            const K_radiant = 1.2;
+            const K_shield = 1.0;
+            const K_convection = 2.5;
+            const K_damper = Math.max(0, num('kDamper', 1.5));
+            const K_stack_exit = 1.0;
+            const K_transition = 0.5;
+            const K_extra = Math.max(0, num('kExtra', 0.0));
+            const K_total = K_burner + K_radiant + K_shield + K_convection + K_damper + K_stack_exit + K_transition + K_extra;
+            const lossTotal_Pa = K_total * qVel_Pa;
+            const lossTotal_inH2O = lossTotal_Pa / 249.08891;
+
+            const hearthDraft_inH2O = -(draftAvailable_inH2O - lossTotal_inH2O);
+            // Perfil por puntos (inH2O, negativo = succión)
+            const pHearth = hearthDraft_inH2O;
+            const pBridgewall = pHearth + (K_burner + K_radiant) * (lossTotal_inH2O / K_total); // se vuelve menos negativo al subir? No: el tiro disponible aumenta con altura, pero aquí modelamos desde piso hacia arriba
+            // Mejor: perfil como presión estática relativa: empieza en hearth (más negativo) y sube hacia 0 en punta
+            const dp_burner = K_burner * qVel_Pa / 249.08891;
+            const dp_rad = K_radiant * qVel_Pa / 249.08891;
+            const dp_shield = K_shield * qVel_Pa / 249.08891;
+            const dp_conv = K_convection * qVel_Pa / 249.08891;
+            const dp_damper = K_damper * qVel_Pa / 249.08891;
+            const dp_exit = (K_stack_exit + K_transition + K_extra) * qVel_Pa / 249.08891;
+            // Draft gain distributed by height fractions
+            const gain_rad = draftAvailable_inH2O * 0.15;
+            const gain_shield = draftAvailable_inH2O * 0.10;
+            const gain_conv = draftAvailable_inH2O * 0.15;
+            const gain_stack = draftAvailable_inH2O * 0.60;
+            const pArch = pHearth + gain_rad - dp_rad; // after radiant
+            const pShield = pArch + gain_shield - dp_shield;
+            const pConv = pShield + gain_conv - dp_conv;
+            const pDamper = pConv - dp_damper;
+            const pTip = pDamper + gain_stack - dp_exit; // near 0 (slightly negative or 0)
+            const draftProfile = [pHearth, pArch, pShield, pConv, pDamper, Math.min(0, pTip)];
+
+            // 11. Mecánica (API 530 / ASME B31.3 screening con datos reales de esfuerzo)
+            const alloy = document.getElementById('alloySelect').value;
+            const designPress_val = Math.max(0.1, num('designPress', isUS ? 150 : 10.34));
+            const designPress_psi = isUS ? designPress_val : (designPress_val * 14.5038);
+            const designPress_MPa = designPress_psi * 0.00689476;
+            const corr_in = Math.max(0, isUS ? num('corrTol', 0.125) : (num('corrTol', 3.175) / 25.4));
+            const corr_mm = corr_in * 25.4;
+            const designLifeHrs = Math.max(1000, num('designLifeHrs', 100000));
+
+            // Tensión admisible por ruptura (API 530 estilo, valores de referencia típicos para 100000h)
+            // Se interpola linealmente por temperatura. Valores en MPa (rupture allowable).
+            const RUPTURE_MPA_100KH = {
+                "A106-B":      [[371,138],[399,117],[427,97],[454,79],[482,62],[510,48],[538,35],[566,24],[593,16]],
+                "P11":         [[454,138],[482,124],[510,110],[538,97],[566,83],[593,69],[621,55],[649,41],[677,28]],
+                "P22":         [[454,138],[482,124],[510,110],[538,97],[566,83],[593,69],[621,55],[649,41],[677,30],[704,20]],
+                "P9":          [[482,145],[510,131],[538,117],[566,103],[593,90],[621,76],[649,62],[677,48],[704,35]],
+                "Incoloy800H": [[593,110],[621,97],[649,83],[677,69],[704,55],[732,45],[760,35],[816,21],[871,12]]
+            };
+            // Elastic allowable approx (MPa) for screening
+            const ELASTIC_MPA = {
+                "A106-B":      [[371,117],[427,108],[482,100],[538,86],[593,55]],
+                "P11":         [[371,103],[482,97],[538,93],[593,86],[649,69]],
+                "P22":         [[371,103],[482,97],[538,93],[593,86],[649,69],[704,48]],
+                "P9":          [[371,103],[482,97],[538,93],[593,90],[649,83],[704,66]],
+                "Incoloy800H": [[371,138],[538,124],[649,114],[760,103],[871,66]]
+            };
+            function interp1(x, pts) {
+                if (x <= pts[0][0]) return pts[0][1];
+                for (let i=0;i<pts.length-1;i++){
+                    if (x >= pts[i][0] && x <= pts[i+1][0]) {
+                        const r = (x - pts[i][0]) / (pts[i+1][0]-pts[i][0]);
+                        return pts[i][1] + r*(pts[i+1][1]-pts[i][1]);
+                    }
+                }
+                // extrapolate conservatively
+                const a=pts[pts.length-2], b=pts[pts.length-1];
+                const slope=(b[1]-a[1])/(b[0]-a[0]);
+                return Math.max(5, b[1] + slope*(x-b[0]));
+            }
+
+            // Metal temp for design = TMT max + margin? API 530 uses design metal temperature.
+            const designMetalTempC = (maxTMT_F - 32) * 5/9; // use calculated TMT as design metal temp
+            // Adjust rupture stress for design life (Larson-Miller rough: S ~ S100k * (100000/life)^0.06)
+            const lifeFactor = Math.pow(100000 / designLifeHrs, 0.06);
+            const Sr_MPa = interp1(designMetalTempC, RUPTURE_MPA_100KH[alloy] || RUPTURE_MPA_100KH["P22"]) * lifeFactor;
+            const Se_MPa = interp1(designMetalTempC, ELASTIC_MPA[alloy] || ELASTIC_MPA["P22"]);
+            const S_MPa = Math.min(Sr_MPa, Se_MPa); // governing
+            const S_psi = S_MPa * 145.038;
+
+            // Espesor mínimo presión (ASME B31.3 / API 530) - base OD
+            const E = clamp(num('jointE', 1.0), 0.1, 1.0);
+            const Y = clamp(num('coeffY', 0.4), 0.0, 1.0);
+            const millTolPct = clamp(num('millTol', 12.5), 0, 40);
+            // t = P*D / (2*(S*E*W + P*Y)) ; W=1
+            const tPressure_in = (designPress_psi * od_in) / (2 * (S_psi * E * 1.0 + designPress_psi * Y));
+            const tMin_in = tPressure_in + corr_in; // mínimo requerido (incluye corrosión)
+            const tOrder_in = tMin_in / Math.max(1 - millTolPct/100, 0.5); // espesor nominal requerido considerando tolerancia de molino
+            const tPressure_mm = tPressure_in * 25.4;
+            const tMin_mm = tMin_in * 25.4;
+            const tOrder_mm = tOrder_in * 25.4;
+
+            // MAWP (desde espesor efectivo = nominal*(1-MT) - corrosión)
+            const tEff_in = Math.max(0.001, wall_in * (1 - millTolPct/100) - corr_in);
+            const mawp_psi = (2 * S_psi * E * tEff_in) / Math.max(od_in - 2 * Y * tEff_in, 0.001);
+            const mawp_MPa = mawp_psi * 0.00689476;
+
+            // Tensión circunferencial (hoop) con espesor efectivo
+            // Tensión circunferencial (hoop) con espesor efectivo
+            const sigmaHoop_MPa = (designPress_MPa * (od_m*1000 - 2*Y*tEff_in*25.4)) / (2 * Math.max(tEff_in*25.4, 0.1));
+
+            const tmtLimitF = TMT_LIMIT_F[alloy] || 1100;
+            const tmtLimitDisplay = isUS ? tmtLimitF : ((tmtLimitF - 32) * 5 / 9);
+
+            // Eficiencia real por balance (debería coincidir con input si stack loss cuadra)
+            const effBalance = (Q_absorbed_kW / Math.max(Q_fired_kW, 1)) * 100;
+
+            // Stack readouts
+            const draftEl = document.getElementById('resDraftCalc');
+            if (draftEl) draftEl.innerText = (isUS ? hearthDraft_inH2O.toFixed(3) + ' inH2O' : (hearthDraft_inH2O * 25.4).toFixed(2) + ' mmH2O');
+            const velEl = document.getElementById('resStackVelCalc');
+            if (velEl) velEl.innerText = (isUS ? actualVel_fts.toFixed(2) + ' ft/s' : actualVel_ms.toFixed(2) + ' m/s');
+
+            // Notas
+            const notes = [];
+            if (Math.abs(totalMol - 100) > 0.5) notes.push(currentLanguage === 'es' ? `Composición normalizada (suma=${totalMol.toFixed(1)}%).` : `Fuel composition normalized (sum=${totalMol.toFixed(1)}%).`);
+            notes.push(currentLanguage === 'es'
+                ? `Balance térmico: Tad=${TadC.toFixed(0)}°C, pérdida chimenea=${Q_stack_kW.toFixed(0)} kW, pared=${Q_wall_kW.toFixed(0)} kW, η(balance)=${effBalance.toFixed(1)}%.`
+                : `Heat balance: Tad=${(TadC*9/5+32).toFixed(0)}°F, stack loss=${(Q_stack_kW*3412.14/1000).toFixed(2)} MMBtu/hr, wall=${(Q_wall_kW*3412.14/1000).toFixed(2)} MMBtu/hr, η(balance)=${effBalance.toFixed(1)}%.`);
+            notes.push(currentLanguage === 'es'
+                ? `Lobo-Evans (API 560): BWT=${TgLE_C.toFixed(0)}°C (${TgLE_F.toFixed(0)}°F) con A_cp=${(isUS?acp_ft2:acp_ft2*0.092903).toFixed(1)} ${isUS?'ft²':'m²'}, α=${alpha.toFixed(2)} (comparar con BWT por balance).`
+                : `Lobo-Evans (API 560): BWT=${TgLE_F.toFixed(0)}°F with A_cp=${(isUS?acp_ft2:acp_ft2*0.092903).toFixed(1)} ${isUS?'ft²':'m²'}, α=${alpha.toFixed(2)} (compare with heat-balance BWT).`);
+            if (maxTMT_F > tmtLimitF) notes.push(currentLanguage === 'es' ? `TMT máxima (${maxTMT_display.toFixed(0)}${isUS?'°F':'°C'}) supera límite de referencia de ${alloy} (${tmtLimitDisplay.toFixed(0)}${isUS?'°F':'°C'}).` : `Max TMT exceeds ${alloy} reference limit.`);
+            if (tMin_in > wall_in) notes.push(currentLanguage === 'es' ? `Espesor mínimo requerido (${(isUS?tMin_in:tMin_mm).toFixed(3)} ${isUS?'in':'mm'}) > espesor seleccionado (${(isUS?wall_in:wall_in*25.4).toFixed(3)} ${isUS?'in':'mm'}).` : `Required min thickness exceeds selected wall thickness.`);
+            if (tOrder_in > wall_in) notes.push(currentLanguage === 'es' ? `Espesor de pedido con tolerancia de molino (${(isUS?tOrder_in:tOrder_mm).toFixed(3)} ${isUS?'in':'mm'}) > nominal seleccionado.` : `Order thickness incl. mill tolerance (${(isUS?tOrder_in:tOrder_mm).toFixed(3)} ${isUS?'in':'mm'}) exceeds selected nominal.`);
+            if (mawp_psi < designPress_psi) notes.push(currentLanguage === 'es' ? `MAWP (${(isUS?mawp_psi:mawp_MPa).toFixed(2)} ${isUS?'psia':'MPa'}) por debajo de presión de diseño.` : `MAWP below design pressure.`);
+            notes.push(currentLanguage === 'es'
+                ? `Mecánica: S=${S_MPa.toFixed(1)} MPa (ruptura=${Sr_MPa.toFixed(1)}, elástico=${Se_MPa.toFixed(1)}), t_presión=${(isUS?tPressure_in:tPressure_mm).toFixed(3)} ${isUS?'in':'mm'}, t_min=${(isUS?tMin_in:tMin_mm).toFixed(3)} ${isUS?'in':'mm'}, t_pedido=${(isUS?tOrder_in:tOrder_mm).toFixed(3)} ${isUS?'in':'mm'}, σ_hoop=${sigmaHoop_MPa.toFixed(1)} MPa.`
+                : `Mechanical: S=${S_MPa.toFixed(1)} MPa (rupture=${Sr_MPa.toFixed(1)}, elastic=${Se_MPa.toFixed(1)}), t_pressure=${(isUS?tPressure_in:tPressure_mm).toFixed(3)} ${isUS?'in':'mm'}, t_min=${(isUS?tMin_in:tMin_mm).toFixed(3)} ${isUS?'in':'mm'}, t_order=${(isUS?tOrder_in:tOrder_mm).toFixed(3)} ${isUS?'in':'mm'}, hoop=${sigmaHoop_MPa.toFixed(1)} MPa.`);
+            if (actualVel_ms > 25) notes.push(currentLanguage === 'es' ? `Velocidad en chimenea alta (${actualVel_display.toFixed(2)} ${isUS?'ft/s':'m/s'}); revisar diámetro.` : `High stack velocity (${actualVel_display.toFixed(2)} ${isUS?'ft/s':'m/s'}); review diameter.`);
+            if (pHearth > -0.05) notes.push(currentLanguage === 'es' ? `Tiro en piso bajo (${(isUS?pHearth:pHearth*25.4).toFixed(2)} ${isUS?'inH2O':'mmH2O'}). Revise altura de chimenea o pérdidas.` : `Low hearth draft (${(isUS?pHearth:pHearth*25.4).toFixed(2)} ${isUS?'inH2O':'mmH2O'}). Review stack height or losses.`);
+            const targetDraft_inH2O = isUS ? num('targetHearthDraft', -0.10) : (num('targetHearthDraft', -2.5) / 25.4);
+            if (pHearth > targetDraft_inH2O + 0.01) notes.push(currentLanguage === 'es' ? `Tiro calculado no alcanza el objetivo (${(isUS?targetDraft_inH2O:targetDraft_inH2O*25.4).toFixed(2)} ${isUS?'inH2O':'mmH2O'}).` : `Calculated draft does not meet target.`);
+            notes.push(currentLanguage === 'es'
+                ? `Propiedades usadas: ρ=${rhoProcess.toFixed(1)} kg/m³, μ=${(muProcess*1000).toFixed(3)} cP, h_int=${hInside_btu.toFixed(1)} Btu/hr·ft²·°F, Rf=${Rfouling.toFixed(5)} hr·ft²·°F/Btu.`
+                : `Properties used: ρ=${rhoProcess.toFixed(1)} kg/m³, μ=${(muProcess*1000).toFixed(3)} cP, h_int=${hInside_btu.toFixed(1)} Btu/hr·ft²·°F, Rf=${Rfouling.toFixed(5)} hr·ft²·°F/Btu.`);
+
+            lastCalc = {
+                dutyInput, eff: effInput, effBalance, burnerCount, totalTubes,
+                maxTMT_display, maxTMT_F, hearthDraft: pHearth, hearthDraft_inH2O: pHearth,
+                targetHearthDraft_inH2O: targetDraft_inH2O, availableDraft_inH2O: draftAvailable_inH2O,
+                actualVel_display, actualVel_fts, actualVel_ms,
+                tMin_display: isUS ? tMin_in : tMin_mm,
+                mawp_display: isUS ? mawp_psi : mawp_MPa,
+                tActual_display: isUS ? wall_in : (wall_in * 25.4),
+                alloy, tmtLimitDisplay, tmtLimitF,
+                dpDisplay, draftProfile_inH2O: draftProfile,
+                notes, S_MPa, Sr_MPa, Se_MPa, designMetalTempC, sigmaHoop_MPa
+            };
+
+            renderCoilTable(isUS, {
+                nConv, nShield, nRad,
+                dutyConv, dutyShield, dutyRad,
+                tIn_F, tConvOut_F, tShieldOut_F, tRad1Out_F, tRad2Out_F, tRad3Out_F,
+                fluxConvAvg_US, fluxConvPeak_US,
+                fluxShieldAvg_US, fluxShieldPeak_US,
+                fluxRadAvg_US, fluxRadPeak_US,
+                dpPsi, Rtotal
+            });
+
+            updateCharts(draftProfile, maxTMT_F, tOut_F, tIn_F, isUS);
+            renderSVGVisualizer(maxTMT_F, tmtLimitF, burnerCount, nRad);
+            updateDatasheet();
+            renderNotes();
+            renderNormChecks();
+        }
+
+        function renderCoilTable(isUS, data) {
+            const tbody = document.getElementById('coilTableBody');
+            const pIn_val = num('inletPress', isUS ? 129.0 : 8.89);
+            const pIn_psi = isUS ? pIn_val : pIn_val * 14.5038;
+            const dp = data.dpPsi || 0;
+
+            const fConv = 0.00315459; // Btu/hr·ft² -> kW/m²
+            const fmtT = (tF) => isUS ? `${tF.toFixed(0)}°F` : `${((tF - 32) * 5 / 9).toFixed(0)}°C`;
+            const fmtP = (pPsi) => isUS ? `${pPsi.toFixed(1)} psia` : `${(pPsi * 0.0689476).toFixed(2)} bar`;
+            const fmtF = (fUS) => isUS ? `${fUS.toFixed(0)}` : `${(fUS * fConv).toFixed(1)}`;
+            const fmtD = (dVal) => isUS ? `${dVal.toFixed(2)} MMBtu/hr` : `${dVal.toFixed(2)} MW`;
+
+            const r1Tubes = Math.max(1, Math.ceil(data.nRad / 3));
+            const r2Tubes = Math.max(1, Math.ceil(data.nRad / 3));
+            const r3Tubes = Math.max(1, data.nRad - r1Tubes - r2Tubes);
+            const R = data.Rtotal || 0.009;
+
+            const coils = [
+                { name: `Convection 1 (${data.nConv} t)`, duty: fmtD(data.dutyConv), tin: fmtT(data.tIn_F), tout: fmtT(data.tConvOut_F), pin: fmtP(pIn_psi), pout: fmtP(pIn_psi - dp * 0.42), fluxAvg: fmtF(data.fluxConvAvg_US), fluxPeak: fmtF(data.fluxConvPeak_US), tmtAvg: fmtT(data.tConvOut_F + data.fluxConvAvg_US * R), tmtMax: fmtT(data.tConvOut_F + data.fluxConvPeak_US * R) },
+                { name: `Shield 1 (${data.nShield} t)`, duty: fmtD(data.dutyShield), tin: fmtT(data.tConvOut_F), tout: fmtT(data.tShieldOut_F), pin: fmtP(pIn_psi - dp * 0.42), pout: fmtP(pIn_psi - dp * 0.70), fluxAvg: fmtF(data.fluxShieldAvg_US), fluxPeak: fmtF(data.fluxShieldPeak_US), tmtAvg: fmtT(data.tShieldOut_F + data.fluxShieldAvg_US * R), tmtMax: fmtT(data.tShieldOut_F + data.fluxShieldPeak_US * R) },
+                { name: `Radiant 1 (${r1Tubes} t)`, duty: fmtD(data.dutyRad * 0.48), tin: fmtT(data.tShieldOut_F), tout: fmtT(data.tRad1Out_F), pin: fmtP(pIn_psi - dp * 0.70), pout: fmtP(pIn_psi - dp * 0.93), fluxAvg: fmtF(data.fluxRadAvg_US * 0.92), fluxPeak: fmtF(data.fluxRadPeak_US * 0.92), tmtAvg: fmtT(data.tRad1Out_F + data.fluxRadAvg_US * 0.92 * R), tmtMax: fmtT(data.tRad1Out_F + data.fluxRadPeak_US * 0.92 * R) },
+                { name: `Radiant 2 (${r2Tubes} t)`, duty: fmtD(data.dutyRad * 0.32), tin: fmtT(data.tRad1Out_F), tout: fmtT(data.tRad2Out_F), pin: fmtP(pIn_psi - dp * 0.93), pout: fmtP(pIn_psi - dp * 0.99), fluxAvg: fmtF(data.fluxRadAvg_US * 1.05), fluxPeak: fmtF(data.fluxRadPeak_US * 1.05), tmtAvg: fmtT(data.tRad2Out_F + data.fluxRadAvg_US * 1.05 * R), tmtMax: fmtT(data.tRad2Out_F + data.fluxRadPeak_US * 1.05 * R) },
+                { name: `Radiant 3 (${r3Tubes} t)`, duty: fmtD(data.dutyRad * 0.20), tin: fmtT(data.tRad2Out_F), tout: fmtT(data.tRad3Out_F), pin: fmtP(pIn_psi - dp * 0.99), pout: fmtP(pIn_psi - dp), fluxAvg: fmtF(data.fluxRadAvg_US * 1.02), fluxPeak: fmtF(data.fluxRadPeak_US * 1.02), tmtAvg: fmtT(data.tRad3Out_F + data.fluxRadAvg_US * 1.02 * R), tmtMax: fmtT(data.tRad3Out_F + data.fluxRadPeak_US * 1.02 * R) }
+            ];
+
+            tbody.innerHTML = coils.map(c => `
         <tr class="hover:bg-slate-800/40 transition-colors">
           <td class="py-2.5 px-3 font-semibold text-slate-200">${c.name}</td>
           <td class="py-2.5 px-3 text-slate-300">${c.duty}</td>
@@ -720,158 +1624,364 @@
           </td>
         </tr>
       `).join('');
-    }
-
-    function renderSVGVisualizer(tmt) {
-      const type = document.getElementById('heaterType').value;
-      const svg = document.getElementById('heaterSvg');
-      const badge = document.getElementById('badgeHeaterType');
-      
-      const isVertical = type === 'vertical';
-      if (badge) {
-        badge.innerText = isVertical 
-          ? (currentLanguage === 'es' ? 'Cilíndrico Vertical' : 'Vertical Cylindrical')
-          : (currentLanguage === 'es' ? 'Tipo Cabina (Box)' : 'Box Heater');
-      }
-
-      const color = tmt > 700 ? '#ef4444' : tmt > 600 ? '#f97316' : '#eab308';
-
-      if (isVertical) {
-        svg.innerHTML = `
-          <rect x="85" y="10" width="30" height="70" fill="#334155" stroke="#64748b" stroke-width="2"/>
-          <line x1="85" y1="40" x2="115" y2="40" stroke="#f97316" stroke-width="3" stroke-dasharray="2,2"/>
-          <rect x="70" y="80" width="60" height="40" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-          <line x1="75" y1="95" x2="125" y2="95" stroke="#94a3b8" stroke-width="2"/>
-          <line x1="75" y1="105" x2="125" y2="105" stroke="#94a3b8" stroke-width="2"/>
-          <rect x="50" y="120" width="100" height="110" fill="#0f172a" stroke="#475569" stroke-width="2" rx="4"/>
-          <line x1="60" y1="130" x2="60" y2="210" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
-          <line x1="140" y1="130" x2="140" y2="210" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
-          <path d="M 90 230 Q 100 180 110 230 Z" fill="#f97316" opacity="0.8"/>
-          <path d="M 95 230 Q 100 195 105 230 Z" fill="#fef08a"/>
-          <rect x="85" y="230" width="30" height="10" fill="#475569"/>
-        `;
-      } else {
-        svg.innerHTML = `
-          <rect x="85" y="10" width="30" height="50" fill="#334155" stroke="#64748b" stroke-width="2"/>
-          <line x1="85" y1="35" x2="115" y2="35" stroke="#f97316" stroke-width="3" stroke-dasharray="2,2"/>
-          <rect x="65" y="60" width="70" height="35" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-          <line x1="70" y1="72" x2="130" y2="72" stroke="#94a3b8" stroke-width="2"/>
-          <line x1="70" y1="83" x2="130" y2="83" stroke="#94a3b8" stroke-width="2"/>
-          <path d="M 25 120 L 65 95 L 135 95 L 175 120 L 175 220 L 25 220 Z" fill="#0f172a" stroke="#475569" stroke-width="2"/>
-          <line x1="35" y1="130" x2="165" y2="130" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
-          <line x1="35" y1="150" x2="165" y2="150" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
-          <line x1="35" y1="170" x2="165" y2="170" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
-          <path d="M 45 220 Q 52 185 60 220 Z" fill="#f97316" opacity="0.8"/>
-          <rect x="43" y="220" width="18" height="8" fill="#475569"/>
-          <path d="M 92 220 Q 100 180 108 220 Z" fill="#f97316" opacity="0.8"/>
-          <rect x="91" y="220" width="18" height="8" fill="#475569"/>
-          <path d="M 140 220 Q 148 185 155 220 Z" fill="#f97316" opacity="0.8"/>
-          <rect x="139" y="220" width="18" height="8" fill="#475569"/>
-        `;
-      }
-    }
-
-    function initCharts() {
-      const ctxDraft = document.getElementById('chartDraftHGL').getContext('2d');
-      chartDraft = new Chart(ctxDraft, {
-        type: 'line',
-        data: {
-          labels: currentLanguage === 'es' 
-            ? ['Piso (Hearth)', 'Bridge Wall', 'Banco Conv.', 'Damper', 'Punta Chimenea']
-            : ['Hearth Floor', 'Bridge Wall', 'Conv. Bank', 'Damper', 'Stack Tip'],
-          datasets: [{
-            label: currentUnitSystem === 'us' ? 'Draft Pressure (inH2O)' : 'Presión de Tiro (mmH2O)',
-            data: [-0.10, -0.05, -0.40, -0.52, 0],
-            borderColor: '#38bdf8',
-            backgroundColor: 'rgba(56, 189, 248, 0.1)',
-            fill: true,
-            tension: 0.3
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 9 } } }
-          }
         }
-      });
 
-      const ctxTMT = document.getElementById('chartTMTProfile').getContext('2d');
-      chartTMT = new Chart(ctxTMT, {
-        type: 'line',
-        data: {
-          labels: ['0%', '20%', '40%', '60%', '80%', '100% Length'],
-          datasets: [
-            { label: 'Calculated TMT', data: [452, 510, 591, 629, 707, 797], borderColor: '#f97316', tension: 0.4 },
-            { label: 'API 530 Limit', data: [1100, 1100, 1100, 1100, 1100, 1100], borderColor: '#ef4444', borderDash: [5, 5] }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } },
-          scales: {
-            y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
-            x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
-          }
+        function renderSVGVisualizer(tmtF, tmtLimitF, burnerCount, nRad) {
+            const type = document.getElementById('heaterType').value;
+            const svg = document.getElementById('heaterSvg');
+            const badge = document.getElementById('badgeHeaterType');
+
+            const isVertical = type === 'vertical';
+            if (badge) {
+                badge.innerText = isVertical
+                    ? (currentLanguage === 'es' ? `Cilíndrico (${burnerCount} Quem.)` : `Vertical (${burnerCount} Burners)`)
+                    : (currentLanguage === 'es' ? `Cabina Box (${burnerCount} Quem.)` : `Box (${burnerCount} Burners)`);
+            }
+
+            const limit = tmtLimitF || 1100;
+            const color = tmtF > limit ? '#ef4444' : tmtF > (limit - 100) ? '#f97316' : '#eab308';
+            const maxVisibleBurners = Math.min(burnerCount, 10);
+
+            if (isVertical) {
+                let burnersSvg = '';
+                const span = 76;
+                const startX = 110 - span / 2;
+                for (let i = 0; i < maxVisibleBurners; i++) {
+                    const cx = maxVisibleBurners === 1 ? 110 : startX + (i * (span / (maxVisibleBurners - 1)));
+                    const flameH = maxVisibleBurners > 5 ? 32 : 42;
+                    burnersSvg += `
+            <path d="M ${cx - 5} 230 Q ${cx} ${230 - flameH} ${cx + 5} 230 Z" fill="#f97316" opacity="0.85"/>
+            <path d="M ${cx - 2.5} 230 Q ${cx} ${230 - flameH * 0.6} ${cx + 2.5} 230 Z" fill="#fef08a"/>
+            <rect x="${cx - 6}" y="230" width="12" height="8" fill="#475569" rx="1"/>`;
+                }
+                const tubeStroke = nRad > 48 ? 5.5 : nRad > 24 ? 4 : 2.5;
+                svg.innerHTML = `
+          <rect x="95" y="10" width="30" height="65" fill="#334155" stroke="#64748b" stroke-width="2"/>
+          <line x1="95" y1="38" x2="125" y2="38" stroke="#f97316" stroke-width="3" stroke-dasharray="2,2"/>
+          <rect x="75" y="75" width="70" height="40" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+          <line x1="80" y1="90" x2="140" y2="90" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="80" y1="102" x2="140" y2="102" stroke="#38bdf8" stroke-width="2.5"/>
+          <rect x="55" y="115" width="110" height="115" fill="#0f172a" stroke="#475569" stroke-width="2" rx="4"/>
+          <line x1="65" y1="125" x2="65" y2="215" stroke="${color}" stroke-width="${tubeStroke}" stroke-linecap="round"/>
+          <line x1="155" y1="125" x2="155" y2="215" stroke="${color}" stroke-width="${tubeStroke}" stroke-linecap="round"/>
+          ${burnersSvg}
+          <text x="110" y="253" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">${burnerCount} Burners | ${nRad} Rad Tubes</text>`;
+            } else {
+                let burnersSvg = '';
+                const span = 140;
+                const startX = 110 - span / 2;
+                for (let i = 0; i < maxVisibleBurners; i++) {
+                    const cx = maxVisibleBurners === 1 ? 110 : startX + (i * (span / (maxVisibleBurners - 1)));
+                    const flameH = maxVisibleBurners > 6 ? 30 : 40;
+                    burnersSvg += `
+            <path d="M ${cx - 5} 220 Q ${cx} ${220 - flameH} ${cx + 5} 220 Z" fill="#f97316" opacity="0.85"/>
+            <path d="M ${cx - 2.5} 220 Q ${cx} ${220 - flameH * 0.6} ${cx + 2.5} 220 Z" fill="#fef08a"/>
+            <rect x="${cx - 6}" y="220" width="12" height="8" fill="#475569" rx="1"/>`;
+                }
+                const tubeRows = nRad > 48 ? 4 : nRad > 24 ? 3 : 2;
+                let tubesSvg = '';
+                for (let r = 0; r < tubeRows; r++) {
+                    const yPos = 128 + r * 16;
+                    tubesSvg += `<line x1="35" y1="${yPos}" x2="185" y2="${yPos}" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`;
+                }
+                svg.innerHTML = `
+          <rect x="95" y="10" width="30" height="50" fill="#334155" stroke="#64748b" stroke-width="2"/>
+          <line x1="95" y1="35" x2="125" y2="35" stroke="#f97316" stroke-width="3" stroke-dasharray="2,2"/>
+          <rect x="70" y="60" width="80" height="35" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+          <line x1="75" y1="72" x2="145" y2="72" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="75" y1="83" x2="145" y2="83" stroke="#38bdf8" stroke-width="2.5"/>
+          <path d="M 25 120 L 70 95 L 150 95 L 195 120 L 195 220 L 25 220 Z" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+          ${tubesSvg}
+          ${burnersSvg}
+          <text x="110" y="248" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">${burnerCount} Burners | ${nRad} Rad Tubes</text>`;
+            }
         }
-      });
-    }
 
-    function updateCharts(draftData, maxTmt, tempOut) {
-      if (chartDraft) {
-        chartDraft.data.labels = currentLanguage === 'es' 
-          ? ['Piso (Hearth)', 'Bridge Wall', 'Banco Conv.', 'Damper', 'Punta Chimenea']
-          : ['Hearth Floor', 'Bridge Wall', 'Conv. Bank', 'Damper', 'Stack Tip'];
-        chartDraft.data.datasets[0].label = currentUnitSystem === 'us' ? 'Draft Pressure (inH2O)' : 'Presión de Tiro (mmH2O)';
-        chartDraft.data.datasets[0].data = draftData;
-        chartDraft.update();
-      }
-      if (chartTMT) {
-        const tempIn = parseFloat(document.getElementById('tempIn').value) || (currentUnitSystem === 'us' ? 452 : 233);
-        const limit = currentUnitSystem === 'us' ? 1100 : 593;
-        chartTMT.data.datasets[0].data = [
-          tempIn,
-          tempIn + (tempOut - tempIn) * 0.25 + 20,
-          tempIn + (tempOut - tempIn) * 0.50 + 40,
-          tempIn + (tempOut - tempIn) * 0.75 + 60,
-          tempOut + 50,
-          maxTmt
-        ];
-        chartTMT.data.datasets[1].data = [limit, limit, limit, limit, limit, limit];
-        chartTMT.update();
-      }
-    }
+        function initCharts() {
+            if (typeof Chart === 'undefined') {
+                console.warn('Chart.js no disponible: se omiten gráficas.');
+                return;
+            }
+            const ctxDraft = document.getElementById('chartDraftHGL').getContext('2d');
+            chartDraft = new Chart(ctxDraft, {
+                type: 'line',
+                data: {
+                    labels: ['Hearth', 'Arch', 'Shield', 'Convection', 'Damper', 'Stack Tip'],
+                    datasets: [{
+                        label: 'Draft Pressure',
+                        data: [-0.10, -0.05, -0.20, -0.40, -0.52, 0],
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 9 } } }
+                    }
+                }
+            });
 
-    function updateDatasheet(flux, maxTmt, draft) {
-      document.getElementById('dsDate').innerText = new Date().toLocaleDateString();
-      document.getElementById('dsDuty').innerText = document.getElementById('duty').value + (currentUnitSystem === 'us' ? ' MMBtu/hr' : ' MW');
-      document.getElementById('dsEff').innerText = document.getElementById('efficiency').value;
-      document.getElementById('dsAvgFlux').innerText = flux.toFixed(1) + (currentUnitSystem === 'us' ? ' Btu/hr·ft²' : ' kW/m²');
-      document.getElementById('dsMaxTMT').innerText = maxTmt.toFixed(0) + (currentUnitSystem === 'us' ? ' °F' : ' °C');
-      document.getElementById('dsStackDia').innerText = document.getElementById('stackDiameter').value + (currentUnitSystem === 'us' ? ' in' : ' mm');
-      document.getElementById('dsStackH').innerText = document.getElementById('stackHeight').value + (currentUnitSystem === 'us' ? ' ft' : ' m');
-      document.getElementById('dsDraftHearth').innerText = document.getElementById('targetHearthDraft').value + (currentUnitSystem === 'us' ? ' inH2O' : ' mmH2O');
-      document.getElementById('dsStackVel').innerText = document.getElementById('targetStackVel').value + (currentUnitSystem === 'us' ? ' ft/s' : ' m/s');
-      document.getElementById('dsAlloy').innerText = document.getElementById('alloySelect').value;
-      document.getElementById('dsPipeSpec').innerText = `NPS ${document.getElementById('npsSelect').value}" Sch ${document.getElementById('schSelect').value}`;
-      document.getElementById('dsTmin').innerText = (parseFloat(document.getElementById('tubeWall').value) * 0.75).toFixed(3) + (currentUnitSystem === 'us' ? ' in' : ' mm');
-      document.getElementById('dsMAWP').innerText = (parseFloat(document.getElementById('designPress').value) * 1.3).toFixed(1) + (currentUnitSystem === 'us' ? ' psia' : ' bar');
-    }
+            const ctxTMT = document.getElementById('chartTMTProfile').getContext('2d');
+            chartTMT = new Chart(ctxTMT, {
+                type: 'line',
+                data: {
+                    labels: ['0%', '20%', '40%', '60%', '80%', '100%'],
+                    datasets: [
+                        { label: 'Calculated TMT (screening)', data: [452, 510, 591, 629, 707, 797], borderColor: '#f97316', tension: 0.3 },
+                        { label: 'Alloy screening limit', data: [1100, 1100, 1100, 1100, 1100, 1100], borderColor: '#ef4444', borderDash: [5, 5] }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } },
+                    scales: {
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+        }
 
-    function saveProject() {
-      const state = {
-        lang: currentLanguage,
-        units: currentUnitSystem,
-        type: document.getElementById('heaterType').value,
-        duty: document.getElementById('duty').value
-      };
-      localStorage.setItem('firedheater_case', JSON.stringify(state));
-      alert(currentLanguage === 'es' ? '¡Caso de diseño guardado exitosamente (Offline)!' : 'Design case saved successfully (Offline)!');
-    }
-  </script>
+        function updateCharts(draftProfile_inH2O, maxTmtF, tOutF, tInF, isUS) {
+            if (chartDraft) {
+                chartDraft.data.labels = currentLanguage === 'es'
+                    ? ['Piso', 'Arco', 'Shield', 'Convección', 'Damper', 'Punta Chimenea']
+                    : ['Hearth', 'Arch', 'Shield', 'Convection', 'Damper', 'Stack Tip'];
+                const factor = isUS ? 1 : 25.4; // inH2O -> mmH2O
+                chartDraft.data.datasets[0].data = draftProfile_inH2O.map(v => +(v * factor).toFixed(3));
+                chartDraft.data.datasets[0].label = isUS ? 'Draft (inH2O)' : 'Draft (mmH2O)';
+                chartDraft.update();
+            }
+            if (chartTMT) {
+                // Build profile in F then convert for display
+                const ptsF = [
+                    tInF + (maxTmtF - tInF) * 0.05,
+                    tInF + (tOutF - tInF) * 0.25 + (maxTmtF - tOutF) * 0.15,
+                    tInF + (tOutF - tInF) * 0.50 + (maxTmtF - tOutF) * 0.35,
+                    tInF + (tOutF - tInF) * 0.75 + (maxTmtF - tOutF) * 0.60,
+                    tOutF + (maxTmtF - tOutF) * 0.85,
+                    maxTmtF
+                ];
+                const toDisplay = (f) => isUS ? f : ((f - 32) * 5 / 9);
+                chartTMT.data.datasets[0].data = ptsF.map(v => +toDisplay(v).toFixed(1));
+                const limitF = lastCalc.tmtLimitF || 1100;
+                const limitD = toDisplay(limitF);
+                chartTMT.data.datasets[1].data = [limitD, limitD, limitD, limitD, limitD, limitD];
+                chartTMT.data.datasets[0].label = currentLanguage === 'es' ? 'TMT calculada (screening)' : 'Calculated TMT (screening)';
+                chartTMT.data.datasets[1].label = currentLanguage === 'es' ? `Límite screening (${lastCalc.alloy || ''})` : `Screening limit (${lastCalc.alloy || ''})`;
+                chartTMT.update();
+            }
+        }
+
+        function renderNormChecks() {
+            const el = document.getElementById('normChecks');
+            if (!el) return;
+            const c = lastCalc;
+            const isUS = currentUnitSystem === 'us';
+            const ok = (cond) => cond ? ['OK', 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10'] : ['REVISAR', 'text-rose-400 border-rose-500/30 bg-rose-500/10'];
+            const tMin = c.tMin_display || 0;
+            const tAct = c.tActual_display || 0;
+            const mawp = c.mawp_display || 0;
+            const pdes = isUS ? num('designPress',150) : num('designPress',10.34);
+            const tmt = c.maxTMT_display || 0;
+            const tmtLim = c.tmtLimitDisplay || 0;
+            const draft = isUS ? c.hearthDraft_inH2O : (c.hearthDraft_inH2O*25.4);
+            const target = isUS ? c.targetHearthDraft_inH2O : (c.targetHearthDraft_inH2O*25.4);
+            const vel = c.actualVel_display || 0;
+            const velLim = isUS ? 60 : 18.3;
+
+            const checks = [
+                { name: currentLanguage==='es'?'Espesor seleccionado ≥ t_min (presión+corrosión)':'Selected thickness ≥ t_min (pressure+corrosion)', pass: tAct >= tMin, detail: `${tAct.toFixed(3)} / ${tMin.toFixed(3)} ${isUS?'in':'mm'}` },
+                { name: currentLanguage==='es'?'MAWP ≥ presión de diseño':'MAWP ≥ design pressure', pass: mawp >= pdes, detail: `${mawp.toFixed(2)} / ${pdes.toFixed(2)} ${isUS?'psia':'bar'}` },
+                { name: currentLanguage==='es'?'TMT máx ≤ límite material (screening)':'Max TMT ≤ material limit (screening)', pass: tmt <= tmtLim, detail: `${tmt.toFixed(0)} / ${tmtLim.toFixed(0)} ${isUS?'°F':'°C'}` },
+                { name: currentLanguage==='es'?'Tiro en piso cumple objetivo':'Hearth draft meets target', pass: draft <= target + (isUS?0.01:0.25), detail: `${draft.toFixed(3)} vs ${target.toFixed(3)} ${isUS?'inH2O':'mmH2O'}` },
+                { name: currentLanguage==='es'?'Velocidad chimenea dentro de rango práctico':'Stack velocity within practical range', pass: vel <= velLim, detail: `${vel.toFixed(2)} ${isUS?'ft/s':'m/s'}` },
+                { name: currentLanguage==='es'?'Balance térmico cerrado (η calculada)':'Heat balance closed (calculated η)', pass: Math.abs((c.effBalance||0) - (c.eff||0)) < 0.5, detail: `${(c.effBalance||0).toFixed(2)}%` },
+            ];
+
+            el.innerHTML = checks.map(ch => {
+                const s = ok(ch.pass);
+                return `<div class="flex items-start justify-between gap-2 border rounded-lg px-3 py-2 ${s[1]}">
+                    <div>
+                        <div class="font-medium text-slate-200">${ch.name}</div>
+                        <div class="text-slate-400">${ch.detail}</div>
+                    </div>
+                    <div class="font-bold ${s[0]==='OK'?'text-emerald-400':'text-rose-400'}">${s[0]}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderNotes() {
+            const el = document.getElementById('calcNotes');
+            if (!el) return;
+            const notes = lastCalc.notes || [];
+            if (!notes.length) {
+                el.classList.add('hidden');
+                el.innerHTML = '';
+                return;
+            }
+            el.classList.remove('hidden');
+            const title = currentLanguage === 'es' ? 'Avisos de cálculo (screening):' : 'Calculation notices (screening):';
+            el.innerHTML = `<div class="font-semibold text-amber-300 mb-1">${title}</div><ul class="list-disc pl-4 space-y-0.5">${notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
+        }
+
+        function updateDatasheet() {
+            const isUS = currentUnitSystem === 'us';
+            const c = lastCalc;
+            document.getElementById('dsDate').innerText = new Date().toLocaleDateString();
+            document.getElementById('dsDuty').innerText = (c.dutyInput || 0).toFixed(2) + (isUS ? ' MMBtu/hr' : ' MW');
+            document.getElementById('dsEff').innerText = (c.eff || 0).toFixed(1);
+            document.getElementById('dsBurners').innerText = c.burnerCount || '--';
+            document.getElementById('dsTubes').innerText = c.totalTubes || '--';
+            document.getElementById('dsMaxTMT').innerText = (c.maxTMT_display || 0).toFixed(0) + (isUS ? ' °F' : ' °C');
+
+            document.getElementById('dsStackDia').innerText = document.getElementById('stackDiameter').value + (isUS ? ' in' : ' mm');
+            document.getElementById('dsStackH').innerText = document.getElementById('stackHeight').value + (isUS ? ' ft' : ' m');
+            const draftDisplay = isUS ? c.hearthDraft_inH2O : (c.hearthDraft_inH2O * 25.4);
+            document.getElementById('dsDraftHearth').innerText = (draftDisplay || 0).toFixed(3) + (isUS ? ' inH2O' : ' mmH2O');
+            document.getElementById('dsStackVel').innerText = (c.actualVel_display || 0).toFixed(2) + (isUS ? ' ft/s (calc.)' : ' m/s (calc.)');
+
+            document.getElementById('dsAlloy').innerText = c.alloy || document.getElementById('alloySelect').value;
+            document.getElementById('dsPipeSpec').innerText = `NPS ${document.getElementById('npsSelect').value}" Sch ${document.getElementById('schSelect').value}`;
+            document.getElementById('dsTmin').innerText = (c.tMin_display || 0).toFixed(3) + (isUS ? ' in' : ' mm') + ' (screening)';
+            document.getElementById('dsMAWP').innerText = (c.mawp_display || 0).toFixed(1) + (isUS ? ' psia' : ' bar') + ' (screening)';
+        }
+
+        function getCaseState() {
+            const ids = [
+                'duty','burnerCount','tubeCountRad','tubeCountShield','tubeCountConv','heaterType','passes',
+                'npsSelect','schSelect','tubeOD','tubeWall','tubeLength',
+                'f_CH4','f_C2H6','f_C3H8','f_H2','f_CO2','f_H2S','excessAir','efficiency',
+                'targetStackVel','stackHeight','stackDiameter','targetHearthDraft','ambTemp','wallLossPct','kDamper','kExtra','acpArea','alphaFactor',
+                'processFlow','inletPress','tempIn','tempOut','fluidRho','fluidMu','hInside','foulingR',
+                'alloySelect','designPress','designLifeHrs','corrTol','millTol','jointE','coeffY'
+            ];
+            const state = { version: 2, lang: currentLanguage, units: currentUnitSystem };
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) state[id] = el.value;
+            });
+            return state;
+        }
+
+        function applyCaseState(state) {
+            if (!state || typeof state !== 'object') return;
+            if (state.units && state.units !== currentUnitSystem) {
+                // set internal flag then update labels without converting values (values are already in state's units)
+                currentUnitSystem = state.units;
+                document.getElementById('btnMetric').className = currentUnitSystem === 'metric'
+                    ? 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-orange-600 text-white'
+                    : 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-400 hover:text-white';
+                document.getElementById('btnUS').className = currentUnitSystem === 'us'
+                    ? 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors bg-orange-600 text-white'
+                    : 'px-2.5 py-1 text-xs font-medium rounded-md transition-colors text-slate-400 hover:text-white';
+                const system = currentUnitSystem;
+                document.querySelectorAll('.unit-len').forEach(e => e.innerText = system === 'metric' ? 'mm' : 'in');
+                document.querySelectorAll('.unit-dist').forEach(e => e.innerText = system === 'metric' ? 'm' : 'ft');
+                document.querySelectorAll('.unit-temp').forEach(e => e.innerText = system === 'metric' ? '°C' : '°F');
+                document.querySelectorAll('.unit-press').forEach(e => e.innerText = system === 'metric' ? 'bar' : 'psia');
+                document.querySelectorAll('.unit-press-d').forEach(e => e.innerText = system === 'metric' ? 'mmH2O' : 'inH2O');
+                document.querySelectorAll('.unit-press-drop').forEach(e => e.innerText = system === 'metric' ? 'bar' : 'psi');
+                document.querySelectorAll('.unit-power').forEach(e => e.innerText = system === 'metric' ? 'MW' : 'MMBtu/hr');
+                document.querySelectorAll('.unit-flux').forEach(e => e.innerText = system === 'metric' ? 'kW/m²' : 'Btu/hr·ft²');
+                document.querySelectorAll('.unit-mass-flow').forEach(e => e.innerText = system === 'metric' ? 'kg/hr' : 'lb/hr');
+                document.querySelectorAll('.unit-vel').forEach(e => e.innerText = system === 'metric' ? 'm/s' : 'ft/s');
+                document.querySelectorAll('.unit-dens').forEach(e => e.innerText = system === 'metric' ? 'kg/m³' : 'lb/ft³');
+                document.querySelectorAll('.unit-htc').forEach(e => e.innerText = system === 'metric' ? 'W/m²·K' : 'Btu/hr·ft²·°F');
+                document.querySelectorAll('.unit-foul').forEach(e => e.innerText = system === 'metric' ? 'm²·K/W' : 'hr·ft²·°F/Btu');
+                document.querySelectorAll('.unit-area').forEach(e => e.innerText = system === 'metric' ? 'm²' : 'ft²');
+            document.querySelectorAll('.unit-area').forEach(e => e.innerText = system === 'metric' ? 'm²' : 'ft²');
+            }
+            if (state.lang) {
+                currentLanguage = state.lang;
+            }
+            // Apply values
+            Object.keys(state).forEach(k => {
+                if (['version','lang','units'].includes(k)) return;
+                const el = document.getElementById(k);
+                if (el) el.value = state[k];
+            });
+            // Ensure pipe selects are consistent
+            if (state.npsSelect) {
+                document.getElementById('npsSelect').value = state.npsSelect;
+                onPipeSelectChange(false);
+                if (state.schSelect) document.getElementById('schSelect').value = state.schSelect;
+            }
+            // If OD/wall were saved, keep them (user may have overridden)
+            if (state.tubeOD) document.getElementById('tubeOD').value = state.tubeOD;
+            if (state.tubeWall) document.getElementById('tubeWall').value = state.tubeWall;
+
+            // Refresh language UI text
+            document.getElementById('btnLangES').className = currentLanguage === 'es'
+                ? 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors bg-orange-600 text-white'
+                : 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors text-slate-400 hover:text-white';
+            document.getElementById('btnLangEN').className = currentLanguage === 'en'
+                ? 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors bg-orange-600 text-white'
+                : 'px-2.5 py-1 text-xs font-semibold rounded-md transition-colors text-slate-400 hover:text-white';
+            document.querySelectorAll('[data-es]').forEach(el => {
+                const text = el.getAttribute(`data-${currentLanguage}`);
+                if (text) el.innerText = text;
+            });
+
+            calculateFuel();
+        }
+
+        function saveProject() {
+            const state = getCaseState();
+            localStorage.setItem('firedheater_case', JSON.stringify(state));
+            alert(currentLanguage === 'es' ? 'Caso guardado en este navegador (localStorage).' : 'Case saved in this browser (localStorage).');
+        }
+
+        function loadProject(silent = false) {
+            try {
+                const raw = localStorage.getItem('firedheater_case');
+                if (!raw) {
+                    if (!silent) alert(currentLanguage === 'es' ? 'No hay caso guardado.' : 'No saved case found.');
+                    return;
+                }
+                const state = JSON.parse(raw);
+                applyCaseState(state);
+                if (!silent) alert(currentLanguage === 'es' ? 'Caso cargado.' : 'Case loaded.');
+            } catch (e) {
+                if (!silent) alert((currentLanguage === 'es' ? 'Error al cargar: ' : 'Load error: ') + e.message);
+            }
+        }
+
+        function exportProject() {
+            const state = getCaseState();
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'firedheater_case.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function importProject(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const state = JSON.parse(reader.result);
+                    applyCaseState(state);
+                } catch (e) {
+                    alert((currentLanguage === 'es' ? 'JSON inválido: ' : 'Invalid JSON: ') + e.message);
+                }
+                input.value = '';
+            };
+            reader.readAsText(file);
+        }
+    </script>
 </body>
 </html>
