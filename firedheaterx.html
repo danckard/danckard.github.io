@@ -160,7 +160,7 @@
                                     Absorbida</span> (<span
                                     class="unit-power text-orange-400 font-bold">MMBtu/hr</span>)
                             </label>
-                            <input type="number" id="duty" value="17.00" step="0.5" min="0.1" oninput="calculate()"
+                            <input type="number" id="duty" value="30.00" step="0.5" min="0.1" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-700 focus:border-orange-500 rounded-lg p-2 text-xs font-mono text-white font-bold">
                         </div>
                         <div>
@@ -168,7 +168,7 @@
                                 <span data-es="Cantidad de Quemadores" data-en="Number of Burners">Cantidad de
                                     Quemadores</span>
                             </label>
-                            <input type="number" id="burnerCount" value="4" step="1" min="1" max="32"
+                            <input type="number" id="burnerCount" value="6" step="1" min="1" max="32"
                                 oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-700 focus:border-orange-500 rounded-lg p-2 text-xs font-mono text-white font-bold">
                         </div>
@@ -178,7 +178,7 @@
                         class="p-2.5 bg-slate-950 border border-slate-800 rounded-lg flex justify-between items-center text-xs">
                         <span class="text-slate-400" data-es="Liberación por Quemador (Fired):"
                             data-en="Heat Release per Burner:">Liberación por Quemador (Fired):</span>
-                        <span id="resBurnerRelease" class="font-mono font-bold text-orange-400">5.04 MMBtu/hr</span>
+                        <span id="resBurnerRelease" class="font-mono font-bold text-orange-400">--</span>
                     </div>
                 </div>
 
@@ -214,19 +214,19 @@
                         <div>
                             <label class="block text-[11px] text-rose-400 font-medium mb-1" data-es="Tubos Radiantes"
                                 data-en="Radiant Tubes">Tubos Radiantes</label>
-                            <input type="number" id="tubeCountRad" value="36" min="2" step="2" oninput="calculate()"
+                            <input type="number" id="tubeCountRad" value="48" min="2" step="2" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-700 focus:border-rose-500 rounded-lg p-2 text-xs font-mono text-white">
                         </div>
                         <div>
                             <label class="block text-[11px] text-sky-400 font-medium mb-1" data-es="Tubos Escudo"
                                 data-en="Shield Tubes">Tubos Escudo</label>
-                            <input type="number" id="tubeCountShield" value="12" min="0" step="2" oninput="calculate()"
+                            <input type="number" id="tubeCountShield" value="8" min="0" step="2" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-700 focus:border-sky-500 rounded-lg p-2 text-xs font-mono text-white">
                         </div>
                         <div>
                             <label class="block text-[11px] text-emerald-400 font-medium mb-1"
                                 data-es="Tubos Convección" data-en="Conv. Tubes">Tubos Convección</label>
-                            <input type="number" id="tubeCountConv" value="24" min="0" step="2" oninput="calculate()"
+                            <input type="number" id="tubeCountConv" value="32" min="0" step="2" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-lg p-2 text-xs font-mono text-white">
                         </div>
                     </div>
@@ -239,7 +239,7 @@
                     <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/60">
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1"><span data-es="Área plano frío A_cp" data-en="Cold plane area A_cp">Área plano frío A_cp</span> (<span class="unit-area">ft²</span>)</label>
-                            <input type="number" id="acpArea" value="450" step="1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                            <input type="number" id="acpArea" value="650" step="1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-[11px] text-slate-400 mb-1"><span data-es="Factor de intercambio α" data-en="Exchange factor α">Factor de intercambio α</span></label>
@@ -304,17 +304,17 @@
                     <div class="grid grid-cols-3 gap-2 text-xs">
                         <div>
                             <label class="text-slate-400">CH4 (Metano)</label>
-                            <input type="number" id="f_CH4" value="85" oninput="calculateFuel()"
+                            <input type="number" id="f_CH4" value="90" oninput="calculateFuel()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
                         </div>
                         <div>
                             <label class="text-slate-400">C2H6 (Etano)</label>
-                            <input type="number" id="f_C2H6" value="8" oninput="calculateFuel()"
+                            <input type="number" id="f_C2H6" value="5" oninput="calculateFuel()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
                         </div>
                         <div>
                             <label class="text-slate-400">C3H8 (Propano)</label>
-                            <input type="number" id="f_C3H8" value="3" oninput="calculateFuel()"
+                            <input type="number" id="f_C3H8" value="1" oninput="calculateFuel()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
                         </div>
                         <div>
@@ -324,12 +324,12 @@
                         </div>
                         <div>
                             <label class="text-slate-400">CO2 (Dióxido)</label>
-                            <input type="number" id="f_CO2" value="1.5" oninput="calculateFuel()"
+                            <input type="number" id="f_CO2" value="2" oninput="calculateFuel()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
                         </div>
                         <div>
                             <label class="text-slate-400">H2S (Sulfhídrico)</label>
-                            <input type="number" id="f_H2S" value="0.5" oninput="calculateFuel()"
+                            <input type="number" id="f_H2S" value="0" oninput="calculateFuel()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded p-1.5 mt-1 text-slate-200">
                         </div>
                     </div>
@@ -352,13 +352,13 @@
                         <div>
                             <label class="block text-xs text-slate-400 mb-1" data-es="Exceso de Aire (%)"
                                 data-en="Excess Air (%)">Exceso de Aire (%)</label>
-                            <input type="number" id="excessAir" value="15" oninput="calculate()"
+                            <input type="number" id="excessAir" value="20" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1" data-es="Eficiencia Térmica (%)"
                                 data-en="Thermal Efficiency (%)">Eficiencia Térmica (%)</label>
-                            <input type="number" id="efficiency" value="84.3" step="0.1" oninput="calculate()"
+                            <input type="number" id="efficiency" value="83.0" step="0.1" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                     </div>
@@ -385,21 +385,21 @@
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Altura de Chimenea"
                                     data-en="Stack Height">Altura de Chimenea</span> (<span
                                     class="unit-dist">ft</span>)</label>
-                            <input type="number" id="stackHeight" value="80" step="5" oninput="calculate()"
+                            <input type="number" id="stackHeight" value="100" step="5" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Diámetro Int. Chimenea"
                                     data-en="Stack Inner Diameter">Diámetro Int. Chimenea</span> (<span
                                     class="unit-len">in</span>)</label>
-                            <input type="number" id="stackDiameter" value="48" step="2" oninput="calculate()"
+                            <input type="number" id="stackDiameter" value="54" step="2" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Tiro Objetivo en Piso (referencia)"
                                     data-en="Target Hearth Draft (reference)">Tiro Objetivo en Piso (referencia)</span> (<span
                                     class="unit-press-d">inH2O</span>)</label>
-                            <input type="number" id="targetHearthDraft" value="-0.10" step="0.02" oninput="calculate()"
+                            <input type="number" id="targetHearthDraft" value="-0.15" step="0.02" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                     </div>
@@ -443,47 +443,47 @@
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Flujo de Carga"
                                     data-en="Feed Flow Rate">Flujo de Carga</span> (<span
                                     class="unit-mass-flow">lb/hr</span>)</label>
-                            <input type="number" id="processFlow" value="250000" step="5000" oninput="calculate()"
+                            <input type="number" id="processFlow" value="200000" step="5000" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Presión Entrada"
                                     data-en="Inlet Pressure">Presión Entrada</span> (<span
                                     class="unit-press">psia</span>)</label>
-                            <input type="number" id="inletPress" value="129.0" step="1" oninput="calculate()"
+                            <input type="number" id="inletPress" value="180.0" step="1" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Temp. Entrada"
                                     data-en="Inlet Temp">Temp. Entrada</span> (<span
                                     class="unit-temp">°F</span>)</label>
-                            <input type="number" id="tempIn" value="452" oninput="calculate()"
+                            <input type="number" id="tempIn" value="450" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Temp. Salida"
                                     data-en="Outlet Temp">Temp. Salida</span> (<span
                                     class="unit-temp">°F</span>)</label>
-                            <input type="number" id="tempOut" value="711" oninput="calculate()"
+                            <input type="number" id="tempOut" value="680" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/60">
                         <div>
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Densidad fluido" data-en="Fluid density">Densidad fluido</span> (<span class="unit-dens">lb/ft³</span>)</label>
-                            <input type="number" id="fluidRho" value="43.7" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                            <input type="number" id="fluidRho" value="45.0" step="0.1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Viscosidad" data-en="Viscosity">Viscosidad</span> (cP)</label>
-                            <input type="number" id="fluidMu" value="0.8" step="0.01" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                            <input type="number" id="fluidMu" value="1.2" step="0.01" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Coef. película interno (h)" data-en="Inside film coeff. (h)">Coef. película interno (h)</span> (<span class="unit-htc">Btu/hr·ft²·°F</span>)</label>
-                            <input type="number" id="hInside" value="200" step="1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                            <input type="number" id="hInside" value="180" step="1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Factor ensuciamiento (Rf)" data-en="Fouling factor (Rf)">Factor ensuciamiento (Rf)</span> (<span class="unit-foul">hr·ft²·°F/Btu</span>)</label>
-                            <input type="number" id="foulingR" value="0.002" step="0.0005" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                            <input type="number" id="foulingR" value="0.003" step="0.0005" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                     </div>
                 </div>
@@ -511,7 +511,7 @@
                             <label class="block text-xs text-slate-400 mb-1"><span data-es="Presión de Diseño"
                                     data-en="Design Pressure">Presión de Diseño</span> (<span
                                     class="unit-press">psia</span>)</label>
-                            <input type="number" id="designPress" value="150" oninput="calculate()"
+                            <input type="number" id="designPress" value="300" oninput="calculate()"
                                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
                         </div>
                         <div>
@@ -558,37 +558,37 @@
                     <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
                         <p class="text-[10px] text-slate-400 font-medium" data-es="Carga Total" data-en="Total Duty">
                             Carga Total</p>
-                        <p id="resTotalDuty" class="text-base font-bold text-slate-100 font-mono mt-0.5">17.00</p>
+                        <p id="resTotalDuty" class="text-base font-bold text-slate-100 font-mono mt-0.5">30.00</p>
                         <p class="text-[9px] text-slate-500 font-mono"><span class="unit-power">MMBtu/hr</span></p>
                     </div>
                     <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
                         <p class="text-[10px] text-slate-400 font-medium" data-es="Eficiencia" data-en="Efficiency">
                             Eficiencia</p>
-                        <p id="resEff" class="text-base font-bold text-emerald-400 font-mono mt-0.5">84.3</p>
+                        <p id="resEff" class="text-base font-bold text-emerald-400 font-mono mt-0.5">83.0</p>
                         <p class="text-[9px] text-slate-500 font-mono">%</p>
                     </div>
                     <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
                         <p class="text-[10px] text-slate-400 font-medium" data-es="Flujo Gas Fuel"
                             data-en="Fuel Gas Flow">Flujo Gas Fuel</p>
-                        <p id="resFuelFlow" class="text-base font-bold text-slate-100 font-mono mt-0.5">797.2</p>
+                        <p id="resFuelFlow" class="text-base font-bold text-slate-100 font-mono mt-0.5">--</p>
                         <p class="text-[9px] text-slate-500 font-mono"><span class="unit-mass-flow">lb/hr</span></p>
                     </div>
                     <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
                         <p class="text-[10px] text-slate-400 font-medium" data-es="Temp. Bridgewall"
                             data-en="Bridgewall Temp">Temp. Bridgewall</p>
-                        <p id="resBWT" class="text-base font-bold text-amber-400 font-mono mt-0.5">1487.6</p>
+                        <p id="resBWT" class="text-base font-bold text-amber-400 font-mono mt-0.5">--</p>
                         <p class="text-[9px] text-slate-500 font-mono"><span class="unit-temp">°F</span></p>
                     </div>
                     <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
                         <p class="text-[10px] text-slate-400 font-medium" data-es="Temp. Pré-Conv."
                             data-en="Temp Before Conv">Temp. Pré-Conv.</p>
-                        <p id="resTempBeforeConv" class="text-base font-bold text-slate-200 font-mono mt-0.5">897.4</p>
+                        <p id="resTempBeforeConv" class="text-base font-bold text-slate-200 font-mono mt-0.5">--</p>
                         <p class="text-[9px] text-slate-500 font-mono"><span class="unit-temp">°F</span></p>
                     </div>
                     <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
                         <p class="text-[10px] text-slate-400 font-medium" data-es="Temp. Chimenea" data-en="Stack Temp">
                             Temp. Chimenea</p>
-                        <p id="resStackTemp" class="text-base font-bold text-orange-400 font-mono mt-0.5">552.8</p>
+                        <p id="resStackTemp" class="text-base font-bold text-orange-400 font-mono mt-0.5">--</p>
                         <p class="text-[9px] text-slate-500 font-mono"><span class="unit-temp">°F</span></p>
                     </div>
                 </div>
@@ -617,7 +617,7 @@
                             data-es="Distribución de Carga Térmica" data-en="Duty Distribution">Distribución de Carga
                             Térmica</span>
                     </span>
-                    <span class="text-[10px] font-mono text-slate-400"><span id="lblSumDuty">17.00</span> <span
+                    <span class="text-[10px] font-mono text-slate-400"><span id="lblSumDuty">30.00</span> <span
                             class="unit-power">MMBtu/hr</span> Total</span>
                 </h3>
 
